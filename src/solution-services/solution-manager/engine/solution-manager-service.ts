@@ -6,7 +6,7 @@ import {
     type IServiceProvider,
     type IStorage,
 } from '@pragmatic-tech-ai/todl-runtime';
-import { ConfirmAsk, type IPromptService } from '@pragmatic-tech-ai/todl-runtime';
+import { ConfirmAsk, ScopedStorage, type IPromptService } from '@pragmatic-tech-ai/todl-runtime';
 import {
     MapPropertyBag,
     DurableApplicationStoreKey,
@@ -352,7 +352,7 @@ export class SolutionManagerService extends ServiceBase implements IManager
         session.LoadSettings(manifest.settings);
         session.LoadBags(manifest.bags);
         await session.OpenMembers(
-            (rel) => this.storages.CreateStorage(SolutionManagerService.joinPosix(location, rel)),
+            (rel) => ScopedStorage.Of(session.Storage!, rel),
             (type) => this.factories.factoryFor(type),
         );
         session.IsDirty = false;
@@ -429,7 +429,7 @@ export class SolutionManagerService extends ServiceBase implements IManager
         const root = solution.Storage?.Root;
         if (root === undefined || SolutionManagerService.isAbsolute(memberPath))
             return this.storages.CreateStorage(memberPath);
-        return this.storages.CreateStorage(SolutionManagerService.joinPosix(root, memberPath));
+        return ScopedStorage.Of(solution.Storage!, memberPath);
     }
 
     private static relativeUnderRoot(root: string, location: string): string | undefined
@@ -661,19 +661,5 @@ export class SolutionManagerService extends ServiceBase implements IManager
         throw new Error(
             `No readable .${SolutionManagerService.ManifestFileExtension} solution manifest in '${storage.Root}'`,
         );
-    }
-
-    // POSIX-join a solution folder with a member's relative path, collapsing
-    // './' and '../'. Keeps a leading '/' for absolute roots.
-    private static joinPosix(base: string, rel: string): string
-    {
-        const parts = base.split(/[\\/]+/).filter((s) => s.length > 0);
-        for (const seg of rel.split(/[\\/]+/))
-        {
-            if (seg === '' || seg === '.') continue;
-            if (seg === '..') parts.pop();
-            else parts.push(seg);
-        }
-        return (base.startsWith('/') ? '/' : '') + parts.join('/');
     }
 }

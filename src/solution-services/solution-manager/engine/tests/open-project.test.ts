@@ -9,6 +9,7 @@ import {
     type IServiceProvider,
     type IPropertyBagStore,
     type IPropertyBag,
+    isLocalFileAccess,
     Disposable,
 } from '@pragmatic-tech-ai/todl-runtime';
 import { SolutionManagerService } from '../solution-manager-service.js';
@@ -16,6 +17,16 @@ import { type IStorageProviderRegistry, type IProjectFactoryRegistry } from '../
 import { type INotificationService } from '../notification-service.js';
 import { FakeProjectFactory } from './fake-project-factory.js';
 import { PROJECT_MANIFEST_FILENAME } from '../../../project-services/core/project-factory.js';
+
+// A disk-like backend: FakeStorage plus the local-file capability (OS path resolution).
+class LocalFakeStorage extends FakeStorage
+{
+    public ResolveOsPath(path: string): string
+    {
+        return path === '' ? this.Root : `${this.Root}/${path}`;
+    }
+    public async OpenExternal(): Promise<void> {}
+}
 
 // A stand-in SessionStore: on Register it applies a preset slice to the bag (as the
 // real store does once loaded) and holds the bag so a test can read what the manager
@@ -95,12 +106,13 @@ function makeService(opts?: {
     notifier?: INotificationService;
     sessionStore?: IPropertyBagStore;
     pickFolder?: () => Promise<string | undefined>;
+    localStorages?: boolean;
 })
 {
     const roots = new Map<string, FakeStorage>();
     const storages: IStorageProviderRegistry = {
         CreateStorage: (folder) => {
-            const s = roots.get(folder) ?? new FakeStorage(folder);
+            const s = roots.get(folder) ?? (opts?.localStorages ? new LocalFakeStorage(folder) : new FakeStorage(folder));
             roots.set(folder, s);
             return s;
         },
@@ -182,6 +194,16 @@ test('OpenProject into a titled solution resolves the member under the solution 
     assert.equal(m.Ref.path, 'api');                              // relative to the solution root
     assert.equal(m.IsResolved, true);
     assert.equal(svc.ActiveSolution!.IsDirty, true);             // titled membership changed
+});
+
+test("a local titled solution's member storage still resolves an OS path", async () => {
+    const { svc, roots } = makeService({ localStorages: true });
+    await svc.NewSolution('/work/sol');
+    await seedProject(roots, '/work/sol/api', 'architecture');
+    const m = await svc.OpenProject('/work/sol/api');
+    assert.equal(m.Storage!.Root, '/work/sol/api');
+    assert.equal(isLocalFileAccess(m.Storage!), true);
+    assert.ok(isLocalFileAccess(m.Storage!) && m.Storage.ResolveOsPath('model.todl').endsWith('/work/sol/api/model.todl'));
 });
 
 test('CloseProject removes the member from the active solution', async () => {
