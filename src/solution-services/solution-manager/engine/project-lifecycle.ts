@@ -1,8 +1,10 @@
-import { type IServiceProvider, type IStorage } from '@pragmatic-tech-ai/todl-runtime'
+import { ScopedStorage, type IServiceProvider, type IStorage } from '@pragmatic-tech-ai/todl-runtime'
 import { SolutionManagerService } from './solution-manager-service.js'
 import { type IManager } from './i-manager.js'
+import { type Solution } from './solution.js'
 import { type SolutionMember } from './solution-member.js'
 import { type IProjectFactoryRegistry, type IStorageProviderRegistry } from './host-services.js'
+import { type IProjectFactory } from './project-factory.js'
 import { ProjectEventsKey, ProjectEventKind } from '../../project-services/generators/project-events.js'
 import { PROJECT_MANIFEST_FILENAME } from '../../project-services/core/project-factory.js'
 import { type ProjectBaseModelBindings } from '../../project-services/core/base-binding.js'
@@ -10,12 +12,13 @@ import { parseManifest, type ProjectType } from '../../package-manager/manifest.
 
 // What a caller supplies to create a project: its type, name, the parent folder it
 // is created inside (the project lives in its own `<location>/<name>` subfolder),
-// and the base models it binds.
+// and the base models it binds. When `location` is omitted the project is created
+// as a new member INTO the active titled solution (origin-agnostic: local or remote).
 export type CreateProjectSpec =
 {
     type: ProjectType
     name: string
-    location: string
+    location?: string
     bindings: ProjectBaseModelBindings
 }
 
@@ -25,6 +28,7 @@ export enum CreateError
     NoFactory,
     Invalid,
     Unresolved,
+    NoActiveSolution,
 }
 
 // Structurally the plexus-core CreateOutcome contract (created + folder, or a
@@ -96,6 +100,8 @@ export class ProjectLifecycle
         const factory = this.Factories().factoryFor(spec.type)
         if (factory === undefined) return { created: false, error: CreateError.NoFactory }
 
+        if (spec.location === undefined) return this.CreateIntoActiveSolution(name, spec, factory)
+
         const folder = ProjectLifecycle.Join(spec.location, name)
         const storage = this.Storages().CreateStorage(folder)
         if (await storage.Exists(PROJECT_MANIFEST_FILENAME))
@@ -107,10 +113,7 @@ export class ProjectLifecycle
         {
             // Writes don't mkdir parents, so create the project's own subfolder first.
             await this.Storages().CreateStorage(spec.location).CreateDirectory(name)
-            const hasBindings = (spec.bindings.metaModels?.length ?? 0) > 0
-                || (spec.bindings.libraries?.length ?? 0) > 0
-                || (spec.bindings.architectures?.length ?? 0) > 0
-            await factory.createProject(storage, name, hasBindings ? spec.bindings : undefined)
+            await factory.createProject(storage, name, this.HasBindings(spec.bindings) ? spec.bindings : undefined)
             const member = await this.manager.OpenProject(folder)
             // The member opened but its project did not resolve (load failure or a
             // registry change) - not necessarily a missing factory.
@@ -126,6 +129,52 @@ export class ProjectLifecycle
             // behind; it is not cleaned up (storage has no delete).
             return { created: false, error: CreateError.Invalid }
         }
+    }
+
+    // Create a new member named `name` inside the active titled solution, scoped under
+    // the solution's own storage so it works for a local or a remote solution alike.
+    private async CreateIntoActiveSolution(
+        name: string,
+        spec: CreateProjectSpec,
+        factory: IProjectFactory): Promise<CreateOutcome>
+    {
+        const solution: Solution | undefined = this.manager.ActiveSolution
+        if (solution === undefined || !solution.HasLocation)
+        {
+            return { created: false, error: CreateError.NoActiveSolution }
+        }
+        const memberStorage = ScopedStorage.Of(solution.Storage!, name)
+        if (await memberStorage.Exists(PROJECT_MANIFEST_FILENAME))
+        {
+            return { created: false, error: CreateError.FolderHasManifest }
+        }
+
+        try
+        {
+            await memberStorage.CreateDirectory('')
+            await factory.createProject(memberStorage, name, this.HasBindings(spec.bindings) ? spec.bindings : undefined)
+            const member = solution.AddMember(name, spec.type)
+            await solution.OpenOne(
+                member,
+                (rel) => ScopedStorage.Of(solution.Storage!, rel),
+                (t) => this.Factories().factoryFor(t))
+            if (!member.IsResolved) return { created: false, error: CreateError.Unresolved }
+            await this.manager.Save()
+            const folder = member.Storage?.Root ?? name
+            await this.Track(member, folder, name, spec.type)
+            return { created: true, member, folder, name, type: spec.type }
+        }
+        catch
+        {
+            return { created: false, error: CreateError.Invalid }
+        }
+    }
+
+    private HasBindings(bindings: ProjectBaseModelBindings): boolean
+    {
+        return (bindings.metaModels?.length ?? 0) > 0
+            || (bindings.libraries?.length ?? 0) > 0
+            || (bindings.architectures?.length ?? 0) > 0
     }
 
     public async OpenProjectAt(folder: string): Promise<OpenOutcome>

@@ -422,8 +422,8 @@ export class SolutionManagerService extends ServiceBase implements IManager
     }
 
     // Resolve a member's storage the way it was pathed: an absolute member path (or
-    // an untitled solution) goes straight to CreateStorage; a relative path is joined
-    // under the solution root — the same rule OpenSolution's storageFor uses.
+    // an untitled solution) goes straight to CreateStorage; a relative path is scoped
+    // under the solution storage (via ScopedStorage) — the same rule OpenSolution's storageFor uses.
     private memberStorageFor(solution: Solution, memberPath: string): IStorage
     {
         const root = solution.Storage?.Root;

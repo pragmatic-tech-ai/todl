@@ -15,6 +15,7 @@ import { ProjectLifecycle } from '../project-lifecycle.js';
 import { type IStorageProviderRegistry, type IProjectFactoryRegistry } from '../host-services.js';
 import { FakeProjectFactory } from './fake-project-factory.js';
 import { PROJECT_MANIFEST_FILENAME } from '../../../project-services/core/project-factory.js';
+import { ProjectType } from '../../../package-manager/manifest.js';
 import { Project, ProjectNode, ProjectNodeKind } from '../../../project-services/core/project.js';
 
 // PROBE: does the engine route a REMOTE (dev-environment://) solution's members
@@ -195,5 +196,28 @@ test('A: remote solution members are the solution storage scoped under their rel
     assert.equal(h.registry.Locals.size, 0);
 });
 
-// Create-into-remote-solution is fixed in Task 3.
-test.todo('B: ProjectLifecycle.CreateProject into an open remote solution');
+test('B: ProjectLifecycle.CreateProject with no location creates into the open remote solution', async () =>
+{
+    const h = new Harness(new ManifestWritingFactory());
+    h.SeedRemoteSolution();
+    await h.svc.OpenSolution('dev-environment://dev/orders');
+    const lifecycle = new ProjectLifecycle(h.provider, h.svc);
+
+    const out = await lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} });
+    assert.equal(out.created, true);
+    if (!out.created) return;
+
+    // Files landed in the SERVER map under newproj/, not on a local store.
+    assert.ok(h.registry.Server.has(`newproj/${PROJECT_MANIFEST_FILENAME}`));
+    assert.ok(h.registry.Server.has('newproj/model.todl'));
+    assert.equal(h.registry.Locals.size, 0);
+
+    assert.equal(out.member.Ref.path, 'newproj');
+    assert.equal(await out.member.Storage!.ReadText('model.todl'), '// new');
+    h.registry.Server.set('newproj/model.todl', '// changed on server');
+    assert.equal(await out.member.Storage!.ReadText('model.todl'), '// changed on server');
+
+    // The solution manifest persisted on the server lists the new member.
+    const manifest = JSON.parse(h.registry.Server.get('orders.pksln')!);
+    assert.ok(manifest.members.some((m: { path: string }) => m.path === 'newproj'));
+});

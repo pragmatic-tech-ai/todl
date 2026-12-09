@@ -112,6 +112,71 @@ test('CreateProject into an empty folder creates, opens, tracks and raises Creat
     assert.deepEqual(h.session.folders, ['/work/api'])
 })
 
+test('CreateProject without a location creates a member inside the active titled solution and persists', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewSolution('/work/sol')
+    await h.manager.Save()
+    const out = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} })
+    assert.equal(out.created, true)
+    if (!out.created) return
+    assert.equal(out.member.Ref.path, 'newproj')
+    assert.equal(h.manager.ActiveSolution!.Members.ToArray().includes(out.member), true)
+    const store = h.roots.get('/work/sol')!
+    assert.equal(await store.Exists(`newproj/${PROJECT_MANIFEST_FILENAME}`), true)
+    assert.equal(await store.Exists(PROJECT_MANIFEST_FILENAME), false)
+    const persisted = (await store.List('')).filter((e) => !e.IsDirectory).map((e) => e.Name)
+    assert.equal(persisted.length > 0, true)
+    let found = false
+    for (const file of persisted)
+    {
+        if ((await store.ReadText(file)).includes('newproj')) found = true
+    }
+    assert.equal(found, true)
+})
+
+test('CreateProject without a location in an untitled solution returns NoActiveSolution and writes nothing', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewUntitledSolution()
+    const out = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} })
+    assert.deepEqual(out, { created: false, error: CreateError.NoActiveSolution })
+    assert.equal(h.roots.size, 0)
+    assert.equal(h.manager.ActiveSolution!.Members.ToArray().length, 0)
+})
+
+test('CreateProject rejects a name with a path separator', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewSolution('/work/sol')
+    const slash = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'a/b', bindings: {} })
+    assert.deepEqual(slash, { created: false, error: CreateError.Invalid })
+    const back = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'a\\b', bindings: {} })
+    assert.deepEqual(back, { created: false, error: CreateError.Invalid })
+})
+
+test('CreateProject into the active solution refuses a name whose folder already has a manifest', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewSolution('/work/sol')
+    await h.roots.get('/work/sol')!.WriteText(`newproj/${PROJECT_MANIFEST_FILENAME}`, '{}')
+    const out = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} })
+    assert.deepEqual(out, { created: false, error: CreateError.FolderHasManifest })
+    assert.equal(h.manager.ActiveSolution!.Members.ToArray().length, 0)
+})
+
+test('CreateProject with an explicit absolute location still routes through that location', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewSolution('/work/sol')
+    const out = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'api', location: '/elsewhere', bindings: {} })
+    assert.equal(out.created, true)
+    if (!out.created) return
+    assert.equal(out.folder, '/elsewhere/api')
+    assert.equal(await h.roots.get('/elsewhere/api')!.Exists(PROJECT_MANIFEST_FILENAME), true)
+    assert.equal(await h.roots.get('/work/sol')!.Exists(`api/${PROJECT_MANIFEST_FILENAME}`), false)
+})
+
 test('CreateProject into a folder that already has a manifest is refused', async () =>
 {
     const h = new Harness()
