@@ -21,7 +21,7 @@ const WIDGET_MODEL = "namespace acme { concept Widget { } }";
 
 function widgetManifest(): ProjectManifest
 {
-    return { type: ProjectType.MetaModel, name: "Widgets", version: 1, id: "widgets", packageVersion: "0.1.0" };
+    return { type: ProjectType.Ontology, name: "Widgets", version: 1, id: "widgets", packageVersion: "0.1.0" };
 }
 
 async function widgetProject(): Promise<FakeStorage>
@@ -49,7 +49,7 @@ describe("ProjectModelProvider", () =>
     {
         // An architecture project is a consumer: it has NO publishable id. The content
         // generators (model-dto, app-ui) run on exactly these and need the compiled model.
-        const archManifest: ProjectManifest = { type: ProjectType.Architecture, name: "test_arch", version: 1 };
+        const archManifest: ProjectManifest = { type: ProjectType.App, name: "test_arch", version: 1 };
         const project = new FakeStorage();
         await project.WriteText("project.plexus", JSON.stringify(archManifest));
         await project.WriteText("model.todl", WIDGET_MODEL);
@@ -68,7 +68,7 @@ describe("ProjectModelProvider", () =>
     test("Compile reports errors when a declared base binding cannot be resolved", async () =>
     {
         const project = await widgetProject();
-        const manifest: ProjectManifest = { ...widgetManifest(), metaModels: [{ id: "nope", version: "1.0.0" }] };
+        const manifest: ProjectManifest = { ...widgetManifest(), ontologies: [{ id: "nope", version: "1.0.0" }] };
         const provider = new ProjectModelProvider(project, manifest, new EmptySource());
 
         const model = await provider.Compile();

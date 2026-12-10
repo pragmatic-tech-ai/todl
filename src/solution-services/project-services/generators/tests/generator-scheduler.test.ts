@@ -8,7 +8,7 @@ import { ProjectGeneratorRegistry } from "../project-generator-registry.js";
 import { type ProjectEvent, ProjectEventKind } from "../project-events.js";
 import { GeneratorScheduler, type GeneratorContextFactory } from "../generator-scheduler.js";
 
-const ArchitectureProjectType = ProjectType.Architecture;
+const ArchitectureProjectType = ProjectType.App;
 const DtoGeneratorId = "dto";
 const UiGeneratorId = "ui";
 const DtoOutputPath = "generated/model.ts";

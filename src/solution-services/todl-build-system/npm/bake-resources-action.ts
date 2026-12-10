@@ -61,7 +61,7 @@ export class BakeResourcesAction implements IBuildAction<TodlBuildContext>
     {
         switch (type)
         {
-            case ProjectType.MetaModel:
+            case ProjectType.Ontology:
                 return { dictName: BakeResourcesAction.MetaModelDictName, iconPrefix: BakeResourcesAction.MetaModelIconPrefix };
             case ProjectType.Library:
                 return { dictName: BakeResourcesAction.LibraryDictName, iconPrefix: BakeResourcesAction.LibraryIconPrefix };

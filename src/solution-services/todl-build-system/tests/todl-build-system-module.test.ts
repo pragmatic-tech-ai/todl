@@ -21,9 +21,9 @@ describe("todl-build-system composition", () =>
     test("the npm-package system applies to meta-model, library, and architecture targets", () =>
     {
         const registry = new TodlBuildSystemRegistry();
-        assert.equal(registry.For({ type: ProjectType.MetaModel, name: "m" } as never).length, 1);
+        assert.equal(registry.For({ type: ProjectType.Ontology, name: "m" } as never).length, 1);
         assert.equal(registry.For({ type: ProjectType.Library, name: "l" } as never).length, 1);
-        assert.equal(registry.For({ type: ProjectType.Architecture, name: "a" } as never).length, 2);
+        assert.equal(registry.For({ type: ProjectType.App, name: "a" } as never).length, 2);
     });
 
     test("the build settings bag exposes the output-dir + colored-presentation fields", () =>

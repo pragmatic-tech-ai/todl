@@ -1,0 +1,17 @@
+{
+  "type": "application",
+  "name": "todl-test-hubspoke",
+  "version": 1,
+  "ontologies": [
+    {
+      "id": "todl-test-tech-architecture",
+      "version": "0.1.0"
+    }
+  ],
+  "libraries": [
+    {
+      "id": "todl-test-microsoft",
+      "version": "0.1.0"
+    }
+  ]
+}

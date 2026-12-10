@@ -175,7 +175,7 @@ describe("ProjectBuildManager", () =>
 
     test("throws when the build system does not apply to the project", async () =>
     {
-        const system = new FakeSystem("npm", "npm-package", [], ProjectType.MetaModel);
+        const system = new FakeSystem("npm", "npm-package", [], ProjectType.Ontology);
         const { manager } = managerWith(system);
 
         await assert.rejects(() => manager.Build(request()), /apply/);

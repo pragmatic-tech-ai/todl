@@ -64,7 +64,7 @@ function packageVersion(manifest: ProjectManifest): string
 
 /**
  * Transform an authored manifest into its generated npm package.json. Every base
- * reference (`metaModels`, `libraries`) becomes an npm `dependency`, each pinned to its
+ * reference (`ontologies`, `libraries`) becomes an npm `dependency`, each pinned to its
  * exact version and prefixed with the configured scope.
  */
 export function toPackageJson(manifest: ProjectManifest, options: PackageJsonOptions = {}): PackageJson
@@ -73,7 +73,7 @@ export function toPackageJson(manifest: ProjectManifest, options: PackageJsonOpt
   const id = packageId(manifest);
 
   const dependencies: Record<string, string> = {};
-  for (const meta of manifest.metaModels ?? [])
+  for (const meta of manifest.ontologies ?? [])
   {
     dependencies[`${scope}/${meta.id}`] = meta.version;
   }
@@ -81,7 +81,7 @@ export function toPackageJson(manifest: ProjectManifest, options: PackageJsonOpt
   {
     dependencies[`${scope}/${library.id}`] = library.version;
   }
-  for (const architecture of manifest.architectures ?? [])
+  for (const architecture of manifest.applications ?? [])
   {
     dependencies[`${scope}/${architecture.id}`] = architecture.version;
   }

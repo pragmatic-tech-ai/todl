@@ -42,8 +42,8 @@ test('adding children notifies collection subscribers', () => {
 
 test('a project exposes its type, name, root path and root node', () => {
     const root = new ProjectNode('root', '', ProjectNodeKind.Folder)
-    const project = new Project('architecture', 'My Arch', '/work/arch', root)
-    assert.equal(project.Type, 'architecture')
+    const project = new Project('application', 'My Arch', '/work/arch', root)
+    assert.equal(project.Type, 'application')
     assert.equal(project.Name, 'My Arch')
     assert.equal(project.RootPath, '/work/arch')
     assert.equal(project.Root, root)

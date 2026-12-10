@@ -1,0 +1,7 @@
+{
+  "type": "architecture",
+  "name": "legacy-app",
+  "version": 1,
+  "metaModels": [{ "id": "tech-architecture", "version": "0.3.0" }],
+  "architectures": [{ "id": "sub-app", "version": "0.1.0" }]
+}

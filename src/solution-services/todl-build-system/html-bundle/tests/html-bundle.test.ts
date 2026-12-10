@@ -105,16 +105,16 @@ describe("HtmlBundleBuildSystem", () =>
     test("applies to architecture projects only", () =>
     {
         const system = new HtmlBundleBuildSystem(new EsbuildBundler(), new NoopTypeChecker());
-        assert.equal(system.AppliesTo({ type: "architecture", name: "a", version: 1 } as never), true);
-        assert.equal(system.AppliesTo({ type: "meta-model", name: "m", version: 1 } as never), false);
+        assert.equal(system.AppliesTo({ type: "application", name: "a", version: 1 } as never), true);
+        assert.equal(system.AppliesTo({ type: "ontology", name: "m", version: 1 } as never), false);
         assert.equal(system.AppliesTo({ type: "library", name: "l", version: 1 } as never), false);
     });
 
     test("the registry offers html-bundle for architecture, not for meta-model", () =>
     {
         const registry = new TodlBuildSystemRegistry(new NoopCheckerProvider());
-        assert.equal(registry.For({ type: ProjectType.Architecture, name: "a" } as never).some((s) => s.Id === "html-bundle"), true);
-        assert.equal(registry.For({ type: ProjectType.MetaModel, name: "m" } as never).some((s) => s.Id === "html-bundle"), false);
+        assert.equal(registry.For({ type: ProjectType.App, name: "a" } as never).some((s) => s.Id === "html-bundle"), true);
+        assert.equal(registry.For({ type: ProjectType.Ontology, name: "m" } as never).some((s) => s.Id === "html-bundle"), false);
     });
 });
 
@@ -160,7 +160,7 @@ describe("EmitBundledHostAction", () =>
     });
 });
 
-// END-TO-END — builds the REAL fixture project (TODL/test_projects/architectures/
+// END-TO-END — builds the REAL fixture project (TODL/test_projects/applications/
 // test_architecture) through the full new pipeline: resolve bases -> compile model ->
 // generate DTO/app UI/entry -> real mural compile -> real esbuild bundle -> emit
 // index.html. Drives the same solution-manager stack as the user-smoke-test (build the
@@ -170,10 +170,10 @@ describe("EmitBundledHostAction", () =>
 // that is expected.
 const FixtureHere = dirname(fileURLToPath(import.meta.url));
 const FixtureRoot = join(FixtureHere, "../../../../../test_projects");
-const MetaModelFixture = "meta-models/tech-architecture";
+const MetaModelFixture = "ontologies/tech-architecture";
 const MicrosoftLibraryFixture = "libraries/microsoft";
 const AwsLibraryFixture = "libraries/aws";
-const ArchitectureFixture = "architectures/test_architecture";
+const ArchitectureFixture = "applications/test_architecture";
 
 // The paths/generator ids html-bundle now REQUIRES (Task 11) instead of creating —
 // mirrors HtmlBundleBuildSystem.RequiredContent, so a fail-fast diagnostic's message is

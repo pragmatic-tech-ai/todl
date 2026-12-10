@@ -196,7 +196,7 @@ export class SolutionBuildManager
     private static BindingIds(manifest: ProjectManifest): readonly string[]
     {
         const ids: string[] = [];
-        for (const meta of manifest.metaModels ?? []) ids.push(meta.id);
+        for (const meta of manifest.ontologies ?? []) ids.push(meta.id);
         for (const library of manifest.libraries ?? []) ids.push(library.id);
         return ids;
     }

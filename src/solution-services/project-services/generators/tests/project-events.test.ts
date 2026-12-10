@@ -11,7 +11,7 @@ class Fixtures
 
     public static Event(): ProjectEvent
     {
-        const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: Fixtures.ProjectId, version: 1, id: Fixtures.ProjectId, packageVersion: "1.0.0" };
+        const manifest: ProjectManifest = { type: ProjectType.Ontology, name: Fixtures.ProjectId, version: 1, id: Fixtures.ProjectId, packageVersion: "1.0.0" };
         return {
             Kind: ProjectEventKind.ReferencesChanged,
             ProjectType: manifest.type,

@@ -42,7 +42,7 @@ class Fixture
 
     public static Manifest(): ProjectManifest
     {
-        return { type: ProjectType.Architecture, name: "Customers", version: 1 };
+        return { type: ProjectType.App, name: "Customers", version: 1 };
     }
 
     public static Model(): IProjectModelProvider

@@ -20,7 +20,7 @@ const VALID_APP_MU = "Application { resources: { Border x:root {} } }\n";
 async function metaProject(): Promise<FakeStorage>
 {
     const storage = new FakeStorage();
-    await storage.WriteText("project.plexus", JSON.stringify({ type: "meta-model", name: "widgets", version: 1, id: "widgets", packageVersion: "0.1.0" }));
+    await storage.WriteText("project.plexus", JSON.stringify({ type: "ontology", name: "widgets", version: 1, id: "widgets", packageVersion: "0.1.0" }));
     await storage.WriteText("model.todl", META);
     await storage.WriteText("README.md", "# widgets");
     return storage;
@@ -118,9 +118,9 @@ describe("NpmPackageBuildSystem", () =>
     test("applies to meta-model, library, and architecture projects", () =>
     {
         const system = new NpmPackageBuildSystem(new FakePresentationBaker());
-        assert.equal(system.AppliesTo({ type: "meta-model", name: "m", version: 1 } as never), true);
+        assert.equal(system.AppliesTo({ type: "ontology", name: "m", version: 1 } as never), true);
         assert.equal(system.AppliesTo({ type: "library", name: "l", version: 1 } as never), true);
-        assert.equal(system.AppliesTo({ type: "architecture", name: "a", version: 1 } as never), true);
+        assert.equal(system.AppliesTo({ type: "application", name: "a", version: 1 } as never), true);
     });
 
     test("wires the fixed action pipeline: resolve -> compile -> mural -> stamp -> bake -> emit bundle -> emit layout", () =>
@@ -188,9 +188,9 @@ async function archProject(): Promise<FakeStorage>
 {
     const storage = new FakeStorage();
     await storage.WriteText("project.plexus", JSON.stringify({
-        type: "architecture", name: "my-arch", version: 1,
+        type: "application", name: "my-arch", version: 1,
         id: "my-arch", packageVersion: "0.1.0",
-        architectures: [{ id: "base-arch", version: "0.1.0" }],
+        applications: [{ id: "base-arch", version: "0.1.0" }],
     }));
     await storage.WriteText("model.todl", "namespace acme { concept App { } model M : acme { App a1 { label = \"A1\"; } } }");
     return storage;
@@ -217,10 +217,10 @@ describe("NpmPackageBuildSystem — architecture", () =>
 
         assert.equal(result.Ok, true, JSON.stringify(result.Diagnostics));
         const pj = JSON.parse(await provider.Output.ReadText("package.json"));
-        assert.equal(pj.todl.kind, "architecture");
+        assert.equal(pj.todl.kind, "application");
         assert.equal(pj.dependencies["@pragmatic-tech-ai/base-arch"], "0.1.0");
         const model = JSON.parse(await provider.Output.ReadText("model.json"));
-        assert.ok((model.dependencies ?? []).some((d: PackageRef) => d.kind === PackageKind.Architecture && d.id === "base-arch"));
+        assert.ok((model.dependencies ?? []).some((d: PackageRef) => d.kind === PackageKind.App && d.id === "base-arch"));
     });
 
     test("fails the build when an architecture dependency is unpublished", async () =>
@@ -228,6 +228,6 @@ describe("NpmPackageBuildSystem — architecture", () =>
         const { result } = await runNpmWith(await archProject(), new EmptyPackageSource());
 
         assert.equal(result.Ok, false);
-        assert.ok(result.Diagnostics.some((d) => /architecture "base-arch@0\.1\.0" is not published/.test(d.message)));
+        assert.ok(result.Diagnostics.some((d) => /application "base-arch@0\.1\.0" is not published/.test(d.message)));
     });
 });

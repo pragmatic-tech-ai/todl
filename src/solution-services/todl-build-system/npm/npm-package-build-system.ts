@@ -49,9 +49,9 @@ export class NpmPackageBuildSystem implements IBuildSystem<TodlBuildContext, Pro
 
     public AppliesTo(manifest: ProjectManifest): boolean
     {
-        return manifest.type === ProjectType.MetaModel
+        return manifest.type === ProjectType.Ontology
             || manifest.type === ProjectType.Library
-            || manifest.type === ProjectType.Architecture;
+            || manifest.type === ProjectType.App;
     }
 
     public Flavors(): readonly BuildFlavor<TodlBuildContext>[]

@@ -1,7 +1,7 @@
 # TODL golden rules — the current language surface
 
 The rules that trip up authors most, shared by every TODL project (architecture,
-meta-model, library). Full reference: `.claude/todl-manual.md`.
+ontology, library). Full reference: `.claude/todl-manual.md`.
 
 - **Everything lives inside a `namespace`.** First line of every file:
   `namespace a.b.c {`, closed by a matching `}` at the end.

@@ -119,7 +119,7 @@ class ManifestWritingFactory extends FakeProjectFactory
 {
     async createProject(storage: IStorage, name: string): Promise<Project>
     {
-        await storage.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: 'architecture', name, version: 1 }));
+        await storage.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: 'application', name, version: 1 }));
         await storage.WriteText('model.todl', '// new');
         return new Project('fake', name, storage.Root, new ProjectNode(name, '', ProjectNodeKind.Folder));
     }
@@ -148,7 +148,7 @@ class Harness
     constructor(factory: FakeProjectFactory)
     {
         const factories: IProjectFactoryRegistry = {
-            factoryFor: (type: string) => (type === 'architecture' ? factory : undefined),
+            factoryFor: (type: string) => (type === 'application' ? factory : undefined),
             All: () => [],
         } as IProjectFactoryRegistry;
         const prompts = new Prompts();
@@ -173,9 +173,9 @@ class Harness
         const s = this.registry.Server;
         s.set('orders.pksln', JSON.stringify({
             kind: 'todl-solution', version: 1, name: 'orders',
-            members: [{ path: 'app', type: 'architecture' }], settings: {}, bags: {},
+            members: [{ path: 'app', type: 'application' }], settings: {}, bags: {},
         }));
-        s.set(`app/${PROJECT_MANIFEST_FILENAME}`, JSON.stringify({ type: 'architecture', name: 'app', version: 1 }));
+        s.set(`app/${PROJECT_MANIFEST_FILENAME}`, JSON.stringify({ type: 'application', name: 'app', version: 1 }));
         s.set('app/model.todl', '// app');
     }
 }
@@ -203,7 +203,7 @@ test('B: ProjectLifecycle.CreateProject with no location creates into the open r
     await h.svc.OpenSolution('dev-environment://dev/orders');
     const lifecycle = new ProjectLifecycle(h.provider, h.svc);
 
-    const out = await lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} });
+    const out = await lifecycle.CreateProject({ type: ProjectType.App, name: 'newproj', bindings: {} });
     assert.equal(out.created, true);
     if (!out.created) return;
 

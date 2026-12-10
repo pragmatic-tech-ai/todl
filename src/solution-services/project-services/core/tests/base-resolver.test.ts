@@ -6,7 +6,7 @@ import type { IPackageSource, SourcedPackage } from '../../../todl-build-system/
 import { RecursiveProjectReferencesResolver } from '../base-resolver.js'
 
 // A source serving a fixed graph of compiled packages by id, so the resolver's uniform
-// walk over metaModels + libraries can be exercised without any storage.
+// walk over ontologies + libraries can be exercised without any storage.
 class MapSource implements IPackageSource
 {
     constructor(private readonly byId: ReadonlyMap<string, SourcedPackage>) {}
@@ -27,7 +27,7 @@ const ref = (id: string, version = '1.0.0'): { id: string; version: string } => 
 
 describe('RecursiveProjectReferencesResolver — multiple base references', () =>
 {
-    test('resolves every meta-model in a plural metaModels binding', async () =>
+    test('resolves every meta-model in a plural ontologies binding', async () =>
     {
         const source = new MapSource(new Map([
             ['core', pkg('CoreConcept')],
@@ -35,7 +35,7 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
         ]))
 
         const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            metaModels: [ref('core'), ref('extra')],
+            ontologies: [ref('core'), ref('extra')],
         })
 
         assert.deepEqual(problems, [])
@@ -48,12 +48,12 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
     {
         const source = new MapSource(new Map([
             ['core', pkg('CoreConcept')],
-            ['ext', pkg('ExtConcept', [{ kind: PackageKind.MetaModel, ...ref('core') }])], // ext depends on core
-            ['lib', pkg('LibTerm', [{ kind: PackageKind.MetaModel, ...ref('core') }])],
+            ['ext', pkg('ExtConcept', [{ kind: PackageKind.Ontology, ...ref('core') }])], // ext depends on core
+            ['lib', pkg('LibTerm', [{ kind: PackageKind.Ontology, ...ref('core') }])],
         ]))
 
         const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            metaModels: [ref('ext')],
+            ontologies: [ref('ext')],
             libraries: [ref('lib')],
         })
 
@@ -66,11 +66,11 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
     {
         const source = new MapSource(new Map([
             ['child', pkg('ChildInstance')],
-            ['parent', pkg('ParentInstance', [{ kind: PackageKind.Architecture, ...ref('child') }])],
+            ['parent', pkg('ParentInstance', [{ kind: PackageKind.App, ...ref('child') }])],
         ]))
 
         const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            architectures: [ref('parent')],
+            applications: [ref('parent')],
         })
 
         assert.deepEqual(problems, [])
@@ -79,16 +79,16 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
         assert.ok(ids.includes('ParentInstance') && ids.includes('ChildInstance'))
     })
 
-    test('labels an unresolved architecture as architecture, not meta-model', async () =>
+    test('labels an unresolved application as application, not ontology', async () =>
     {
         const source = new MapSource(new Map())
 
         const { problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            architectures: [ref('ghost')],
+            applications: [ref('ghost')],
         })
 
         assert.equal(problems.length, 1)
-        assert.match(problems[0]!, /architecture "ghost@1\.0\.0" is not published/)
+        assert.match(problems[0]!, /application "ghost@1\.0\.0" is not published/)
     })
 
     test('reports each unresolved reference without failing the others', async () =>
@@ -96,7 +96,7 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
         const source = new MapSource(new Map([['core', pkg('CoreConcept')]]))
 
         const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            metaModels: [ref('core'), ref('missing')],
+            ontologies: [ref('core'), ref('missing')],
         })
 
         assert.equal(bases.length, 1)
@@ -107,11 +107,11 @@ describe('RecursiveProjectReferencesResolver — multiple base references', () =
     test('a dependency on todl.system is satisfied by the compile foundation, not fetched', async () =>
     {
         const source = new MapSource(new Map([
-            ['owned', pkg('OwnedConcept', [{ kind: PackageKind.MetaModel, ...ref('todl.system') }])],
+            ['owned', pkg('OwnedConcept', [{ kind: PackageKind.Ontology, ...ref('todl.system') }])],
         ]))
 
         const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(source, {
-            metaModels: [ref('owned')],
+            ontologies: [ref('owned')],
         })
 
         assert.deepEqual(problems, [])

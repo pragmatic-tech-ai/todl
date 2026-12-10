@@ -2,6 +2,7 @@
  *  (design: docs/superpowers/specs/2026-09-03-todl-package-manager-design.md).
  *  SP1: package format (manifest → package.json). */
 export { ProjectType, type ProjectManifest, type DependencyRef, ManifestParser, parseManifest } from "./manifest.js";
+export { ProjectVocabulary } from "./project-vocabulary.js";
 export {
   toPackageJson,
   DEFAULT_SCOPE,

@@ -13,7 +13,7 @@ export interface PublishedBaseModelReference
 // on the project manifest.
 export interface ProjectBaseModelBindings
 {
-    metaModels?: readonly PublishedBaseModelReference[]
+    ontologies?: readonly PublishedBaseModelReference[]
     libraries?: readonly PublishedBaseModelReference[]
-    architectures?: readonly PublishedBaseModelReference[]
+    applications?: readonly PublishedBaseModelReference[]
 }

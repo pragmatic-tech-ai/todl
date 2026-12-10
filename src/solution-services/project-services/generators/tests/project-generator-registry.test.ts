@@ -19,16 +19,16 @@ const MakeFakeGenerator = (id: string): IProjectContentGenerator =>
 
 test("ProjectGeneratorRegistry", async (t) =>
 {
-    await t.test("Register two generators under 'architecture'; For returns both in registration order", () =>
+    await t.test("Register two generators under 'application'; For returns both in registration order", () =>
     {
         const registry = new ProjectGeneratorRegistry();
         const gen1 = MakeFakeGenerator("gen1");
         const gen2 = MakeFakeGenerator("gen2");
 
-        registry.Register("architecture", gen1);
-        registry.Register("architecture", gen2);
+        registry.Register("application", gen1);
+        registry.Register("application", gen2);
 
-        const result = registry.For("architecture");
+        const result = registry.For("application");
         strictEqual(result.length, 2);
         strictEqual(result[0], gen1);
         strictEqual(result[1], gen2);
@@ -46,7 +46,7 @@ test("ProjectGeneratorRegistry", async (t) =>
         const registry = new ProjectGeneratorRegistry();
         const gen1 = MakeFakeGenerator("gen1");
 
-        registry.Register("architecture", gen1);
+        registry.Register("application", gen1);
 
         strictEqual(registry.Get("gen1"), gen1);
         strictEqual(registry.Get("nope"), undefined);
@@ -58,10 +58,10 @@ test("ProjectGeneratorRegistry", async (t) =>
         const gen1 = MakeFakeGenerator("gen1");
         const gen2 = MakeFakeGenerator("gen1");
 
-        registry.Register("architecture", gen1);
-        registry.Register("architecture", gen2);
+        registry.Register("application", gen1);
+        registry.Register("application", gen2);
 
-        const result = registry.For("architecture");
+        const result = registry.For("application");
         strictEqual(result.length, 1);
         strictEqual(result[0], gen1);
     });
@@ -71,7 +71,7 @@ test("ProjectGeneratorRegistry", async (t) =>
         const registry = new ProjectGeneratorRegistry();
         const gen1 = MakeFakeGenerator("shared-gen");
 
-        registry.Register("architecture", gen1);
+        registry.Register("application", gen1);
 
         // Simulate RegisterDefinition by resolving from provider
         const mockProvider: IServiceProvider = {
@@ -84,13 +84,13 @@ test("ProjectGeneratorRegistry", async (t) =>
         };
 
         const def: GeneratorDefinition = {
-            ProjectType: "architecture",
+            ProjectType: "application",
             Generator: new ServiceKey("shared-gen"),
         };
 
         registry.RegisterDefinition(mockProvider, def);
 
-        const result = registry.For("architecture");
+        const result = registry.For("application");
         strictEqual(result.length, 1);
         strictEqual(result[0], gen1);
     });
@@ -101,7 +101,7 @@ test("ProjectGeneratorRegistry", async (t) =>
         const gen1 = MakeFakeGenerator("gen1");
         const gen2 = MakeFakeGenerator("gen2");
 
-        registry.Register("architecture", gen1);
+        registry.Register("application", gen1);
 
         const mockProvider: IServiceProvider = {
             get: () => undefined,
@@ -113,13 +113,13 @@ test("ProjectGeneratorRegistry", async (t) =>
         };
 
         const def: GeneratorDefinition = {
-            ProjectType: "architecture",
+            ProjectType: "application",
             Generator: new ServiceKey("gen2"),
         };
 
         registry.RegisterDefinition(mockProvider, def);
 
-        const result = registry.For("architecture");
+        const result = registry.For("application");
         strictEqual(result.length, 2);
         strictEqual(result[0], gen1);
         strictEqual(result[1], gen2);

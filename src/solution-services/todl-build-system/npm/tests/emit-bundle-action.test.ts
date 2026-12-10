@@ -34,7 +34,7 @@ const CLASS_SRC: SourceFile = {
 
 function metaModelManifest(): ProjectManifest
 {
-    return { type: ProjectType.MetaModel, name: "demo-mm", version: 1, id: "demo-mm", packageVersion: "1.0.0" };
+    return { type: ProjectType.Ontology, name: "demo-mm", version: 1, id: "demo-mm", packageVersion: "1.0.0" };
 }
 
 function libraryManifest(): ProjectManifest
@@ -44,7 +44,7 @@ function libraryManifest(): ProjectManifest
 
 function architectureManifest(): ProjectManifest
 {
-    return { type: ProjectType.Architecture, name: "demo-arch", version: 1 };
+    return { type: ProjectType.App, name: "demo-arch", version: 1 };
 }
 
 function compiledPackage(id: string): CompiledPackage
@@ -71,7 +71,7 @@ function contextWith(pkg: CompiledPackage | undefined, manifest: ProjectManifest
 
 describe("EmitBundleAction", () =>
 {
-    test("meta-model project: writes bundle.json with type 'meta-model' and the derived classes", async () =>
+    test("meta-model project: writes bundle.json with type 'ontology' and the derived classes", async () =>
     {
         const pkg = compiledPackage("demo-mm");
         const ctx = contextWith(pkg, metaModelManifest());
@@ -80,7 +80,7 @@ describe("EmitBundleAction", () =>
 
         assert.equal(await ctx.Sandbox.Exists("bundle.json"), true);
         const bundle = JSON.parse(await ctx.Sandbox.ReadText("bundle.json")) as PackageBundle;
-        assert.equal(bundle.type, "meta-model");
+        assert.equal(bundle.type, "ontology");
         assert.equal(bundle.id, "demo-mm");
         assert.equal(bundle.version, "1.0.0");
         assert.ok(bundle.classes.length > 0, "at least one derived class");

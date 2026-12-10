@@ -41,9 +41,9 @@ class Rig
 
     constructor()
     {
-        this.Member = this.Solution.AddMember('./api', 'architecture')
+        this.Member = this.Solution.AddMember('./api', 'application')
         this.Member.Storage = new FakeStorage('/a')
-        this.Other = this.Solution.AddMember('./web', 'architecture')
+        this.Other = this.Solution.AddMember('./web', 'application')
         this.Other.Storage = new FakeStorage('/b')
         const ids = new Map<IStorage, string>([[this.Member.Storage, 'api-id'], [this.Other.Storage, 'web-id']])
         const manager = {

@@ -121,7 +121,7 @@ class DevLoopFx
             assert.ok(out.ok, JSON.stringify(out.errors));
             store.Add(PackageManifestBridge.toResolved(out.package!));
             bases.push(out.package!.fullDocument);
-            dependencies.push({ kind: PackageKind.Architecture, id: model, version: DevLoopFx.Version });
+            dependencies.push({ kind: PackageKind.App, id: model, version: DevLoopFx.Version });
         }
         const domain = new Domain(store);
         await domain.load({ model: models[models.length - 1]!, version: DevLoopFx.Version });

@@ -1,0 +1,40 @@
+import { ServiceKey, type IServiceProvider } from '@pragmatic-tech-ai/todl-runtime'
+import { type ProjectFileFormat } from '../core/project-factory.js'
+import { ProducerProjectFactory } from '../core/producer-project-factory-base.js'
+import { CLAUDE_DIR, CLAUDE_MD_FILENAME, type ScaffoldFile } from '../core/todl-project-factory.js'
+import { ProjectNodeKind } from '../core/project.js'
+import { ONTOLOGY_CLAUDE_ROOT, ONTOLOGY_GUIDE, ONTOLOGY_NEW_CONCEPT } from '../core/scaffold.generated.js'
+
+// The 'meta-model' project type. Internally identical to a library — all producer logic
+// lives in ProducerProjectFactory; this subclass declares only the user-facing identity
+// (type, title, scaffold) and the presentation dictionary. A meta-model needs no bases of
+// its own, but may reference other ontologies/libraries like any producer.
+export class OntologyProjectFactory extends ProducerProjectFactory
+{
+    public static readonly Key = new ServiceKey<OntologyProjectFactory>('OntologyProjectFactory')
+    public static readonly ProjectType = 'ontology'
+
+    public readonly typeId = OntologyProjectFactory.ProjectType
+    public readonly title = 'Ontology'
+    public readonly description = 'Author and validate TODL ontology definitions.'
+
+    public readonly formats: readonly ProjectFileFormat[] = [
+        { extension: '.todl', kind: ProjectNodeKind.Todl, displayName: 'TODL Definition' },
+    ]
+
+    protected readonly presentationDict = 'MetaModelPresentation'
+    protected readonly iconPrefix = 'mm:'
+
+    constructor(provider: IServiceProvider) { super(provider) }
+
+    // The meta-model's own scaffold (its CLAUDE.md + guide + /new-concept); the shared
+    // TODL manual + rules are added by the base.
+    protected scaffoldContributions(): readonly ScaffoldFile[]
+    {
+        return [
+            { path: CLAUDE_MD_FILENAME, content: ONTOLOGY_CLAUDE_ROOT },
+            { path: `${CLAUDE_DIR}/ontology-guide.md`, content: ONTOLOGY_GUIDE },
+            { path: `${CLAUDE_DIR}/commands/new-concept.md`, content: ONTOLOGY_NEW_CONCEPT },
+        ]
+    }
+}

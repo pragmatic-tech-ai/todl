@@ -33,7 +33,7 @@ class FakeModelProvider implements IProjectModelProvider
 
 function widgetManifest(): ProjectManifest
 {
-    return { type: ProjectType.Architecture, name: "Widgets", version: 1 };
+    return { type: ProjectType.App, name: "Widgets", version: 1 };
 }
 
 function contextFor(model: IProjectModelProvider, project: FakeStorage, diagnostics: DiagnosticSink): GeneratorContext

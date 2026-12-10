@@ -25,9 +25,9 @@ import type { PackageStore } from "./stores.js";
 /** The kind of package a dependency points at (which backend resolves it). */
 export enum PackageKind
 {
-  MetaModel = "meta-model",
+  Ontology = "ontology",
   Library = "library",
-  Architecture = "architecture",
+  App = "application",
 }
 
 /** A pinned reference to a base package this one was compiled against. */
@@ -130,7 +130,7 @@ export function compilePackage(
   const recorded = [...(dependencies ?? [])];
   if (foundation === FoundationKind.PreludeAndSystem && CompileFoundation.ReferencesSystem(document) && !recorded.some((d) => d.id === SecurityNames.SystemModel))
   {
-    recorded.push({ kind: PackageKind.MetaModel, id: SecurityNames.SystemModel, version: SecurityNames.SystemVersion });
+    recorded.push({ kind: PackageKind.Ontology, id: SecurityNames.SystemModel, version: SecurityNames.SystemVersion });
   }
   if (recorded.length > 0)
   {

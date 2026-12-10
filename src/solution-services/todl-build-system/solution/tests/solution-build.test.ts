@@ -89,7 +89,7 @@ class MultiOutputProvider implements IBuildStorageProvider
 async function producerProject(): Promise<{ Id: string; Project: IStorage; Manifest: ProjectManifest }>
 {
     const storage = new FakeStorage();
-    await storage.WriteText("project.plexus", JSON.stringify({ type: "meta-model", name: "widgets", version: 1, id: "widgets", packageVersion: "0.1.0" }));
+    await storage.WriteText("project.plexus", JSON.stringify({ type: "ontology", name: "widgets", version: 1, id: "widgets", packageVersion: "0.1.0" }));
     await storage.WriteText("model.todl", "namespace acme { concept Widget { } }");
     const manifest = parseManifest(await storage.ReadText("project.plexus"));
     return { Id: manifest.id ?? manifest.name, Project: storage, Manifest: manifest };
@@ -214,7 +214,7 @@ describe("SolutionBuildManager", () =>
 {
     test("builds a solution in dependency order; a library resolves its meta-model from the fresh build output", async (t) =>
     {
-        const meta = fsProject("meta-models/tech-architecture");
+        const meta = fsProject("ontologies/tech-architecture");
         const lib = fsProject("libraries/microsoft");
         const registry = new BuildSystemRegistry();
         registry.Register(new NpmPackageBuildSystem(new FakePresentationBaker()));

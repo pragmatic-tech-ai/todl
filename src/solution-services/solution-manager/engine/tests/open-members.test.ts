@@ -6,12 +6,12 @@ import { FakeProjectFactory } from './fake-project-factory.js'
 
 test('OpenMembers resolves known types, leaves unknown unresolved', async () => {
     const s = new Solution('S', new FakeStorage())
-    s.AddMember('./api', 'architecture')
+    s.AddMember('./api', 'application')
     s.AddMember('./x', 'not-installed')
     const arch = new FakeProjectFactory()
     await s.OpenMembers(
         () => new FakeStorage(),
-        (type) => (type === 'architecture' ? arch : undefined),
+        (type) => (type === 'application' ? arch : undefined),
     )
     const [m0, m1] = s.Members.ToArray()
     assert.equal(m0!.IsResolved, true)
@@ -21,7 +21,7 @@ test('OpenMembers resolves known types, leaves unknown unresolved', async () => 
 
 test('OpenMembers passes a member-rooted storage to the factory', async () => {
     const s = new Solution('S', new FakeStorage())
-    s.AddMember('./api', 'architecture')
+    s.AddMember('./api', 'application')
     const arch = new FakeProjectFactory()
     const roots: string[] = []
     await s.OpenMembers(
@@ -33,7 +33,7 @@ test('OpenMembers passes a member-rooted storage to the factory', async () => {
 
 test('OpenMembers stashes each resolved member storage; unresolved stays undefined', async () => {
     const s = new Solution('S', new FakeStorage())
-    s.AddMember('./api', 'architecture')
+    s.AddMember('./api', 'application')
     s.AddMember('./x', 'not-installed')
     const arch = new FakeProjectFactory()
     const stores = new Map<string, FakeStorage>()
@@ -43,7 +43,7 @@ test('OpenMembers stashes each resolved member storage; unresolved stays undefin
             stores.set(rel, st)
             return st
         },
-        (type) => (type === 'architecture' ? arch : undefined),
+        (type) => (type === 'application' ? arch : undefined),
     )
     const [known, unknown] = s.Members.ToArray()
     assert.equal(known!.Storage, stores.get('./api'))
@@ -54,7 +54,7 @@ test('OpenMembers stashes each resolved member storage; unresolved stays undefin
 
 test('OpenOne opens a single member; OpenMembers delegates to it', async () => {
     const s = new Solution('S', new FakeStorage())
-    const m = s.AddMember('./api', 'architecture')
+    const m = s.AddMember('./api', 'application')
     const arch = new FakeProjectFactory()
     await s.OpenOne(m, (rel) => new FakeStorage(`root:${rel}`), () => arch)
     assert.equal(m.IsResolved, true)

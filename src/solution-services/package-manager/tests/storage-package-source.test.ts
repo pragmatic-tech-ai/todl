@@ -88,7 +88,7 @@ describe("StoragePackageSource — resolve", () => {
   test("maps recorded publish dependencies to domain refs", async () => {
     const storage = new FakeStorage();
     const doc = toJSON(buildRepo()) as PackageDocument;
-    doc.dependencies = [{ kind: PackageKind.MetaModel, id: "base", version: "1.2.3" }];
+    doc.dependencies = [{ kind: PackageKind.Ontology, id: "base", version: "1.2.3" }];
     await new BlobPackageStore(sink(storage)).persist(packageOf(doc, "shop", "1.0.0"));
 
     const resolved = await new StoragePackageSource(storage).resolve({ model: "shop", version: "1.0.0" });

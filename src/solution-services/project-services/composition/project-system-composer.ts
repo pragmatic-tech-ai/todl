@@ -41,10 +41,10 @@ import type { PackageRef } from "../../../publish/publish.js";
 import { SolutionManagerService } from "../../solution-manager/engine/solution-manager-service.js";
 import { SolutionBaseResolver } from "../../solution-manager/engine/solution-base-resolver.js";
 // Built-in factories / build systems.
-import { MetaModelProjectFactory } from "../meta-model-project/meta-model-project-factory.js";
+import { OntologyProjectFactory } from "../ontology-project/ontology-project-factory.js";
 import { LibraryProjectFactory } from "../library-project/library-project-factory.js";
-import { ArchitectureProjectFactory } from "../architecture-project/architecture-project-factory.js";
-import { ArchitectureProjectMigration } from "../architecture-project/architecture-project-migration.js";
+import { AppProjectFactory } from "../app-project/app-project-factory.js";
+import { AppProjectMigration } from "../app-project/app-project-migration.js";
 import { NpmPackageBuildSystem } from "../../todl-build-system/npm/npm-package-build-system.js";
 
 export interface ProjectSystemComposerOptions
@@ -68,9 +68,9 @@ export class ProjectSystemComposer
 
         // 1. Built-in services, resolved lazily via their class tokens.
         container.registerInstance(PresentationBakerKey, new DefaultPresentationBaker());
-        container.register(MetaModelProjectFactory, (p) => new MetaModelProjectFactory(p));
+        container.register(OntologyProjectFactory, (p) => new OntologyProjectFactory(p));
         container.register(LibraryProjectFactory, (p) => new LibraryProjectFactory(p));
-        container.register(ArchitectureProjectFactory, (p) => new ArchitectureProjectFactory(p));
+        container.register(AppProjectFactory, (p) => new AppProjectFactory(p));
         // The build bakes through PresentationBakerKey resolved at BAKE time (not here), so
         // a host that re-registers the key after composition still reaches the build.
         container.register(NpmPackageBuildSystem, (p) => new NpmPackageBuildSystem(new ProviderPresentationBaker(p)));
@@ -92,9 +92,9 @@ export class ProjectSystemComposer
         container.registerInstance(ProjectGeneratorRegistryKey, generators);
 
         // 3. Seed factory definitions (token-based — resolving never forces construction).
-        factories.Register({ TypeId: MetaModelProjectFactory.ProjectType, Factory: MetaModelProjectFactory });
+        factories.Register({ TypeId: OntologyProjectFactory.ProjectType, Factory: OntologyProjectFactory });
         factories.Register({ TypeId: LibraryProjectFactory.ProjectType, Factory: LibraryProjectFactory });
-        factories.Register({ TypeId: ArchitectureProjectFactory.ProjectType, Factory: ArchitectureProjectFactory });
+        factories.Register({ TypeId: AppProjectFactory.ProjectType, Factory: AppProjectFactory });
 
         // 4. Seed build systems.
         buildSystems.RegisterResolved(provider.getRequired(NpmPackageBuildSystem));
@@ -122,7 +122,7 @@ export class ProjectSystemComposer
         // Subscribers run in registration order and Raise awaits each, so the migration
         // MUST be subscribed before the scheduler: the old generated/app.mu is moved to
         // src/app.mu before the Opened backfill could scaffold a fresh src/app.mu.
-        const migration = new ArchitectureProjectMigration();
+        const migration = new AppProjectMigration();
         events.Subscribe((event) => migration.Handle(event));
         events.Subscribe((event) => scheduler.Handle(event));
         container.registerInstance(ProjectEventsKey, events);

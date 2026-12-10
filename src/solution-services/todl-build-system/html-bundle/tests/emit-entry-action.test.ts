@@ -13,7 +13,7 @@ class Fixture
 {
     public static WidgetManifest(): ProjectManifest
     {
-        return { type: ProjectType.Architecture, name: "widget", id: "widget", version: 1 };
+        return { type: ProjectType.App, name: "widget", id: "widget", version: 1 };
     }
 
     public static ContextWith(): TodlBuildContext
@@ -67,7 +67,7 @@ describe("EmitEntryAction", () =>
     {
         const ctx: TodlBuildContext = {
             ...Fixture.ContextWith(),
-            Manifest: { type: ProjectType.Architecture, name: "my_proj", id: "real_id", version: 1 },
+            Manifest: { type: ProjectType.App, name: "my_proj", id: "real_id", version: 1 },
         };
 
         await new EmitEntryAction().Execute(ctx);

@@ -92,7 +92,7 @@ export class PackageCompiler
     const packageJson = toPackageJson(project.manifest, { scope }); // throws on an architecture
 
     const bindings: ProjectBaseModelBindings = {
-      ...(project.manifest.metaModels !== undefined ? { metaModels: project.manifest.metaModels } : {}),
+      ...(project.manifest.ontologies !== undefined ? { ontologies: project.manifest.ontologies } : {}),
       ...(project.manifest.libraries !== undefined ? { libraries: project.manifest.libraries } : {}),
     };
     const { bases, problems } = await RecursiveProjectReferencesResolver.Resolve(this.source, bindings);
@@ -117,9 +117,9 @@ export class PackageCompiler
   private dependencyRefs(manifest: ProjectManifest): PackageRef[]
   {
     const refs: PackageRef[] = [];
-    for (const meta of manifest.metaModels ?? [])
+    for (const meta of manifest.ontologies ?? [])
     {
-      refs.push({ kind: PackageKind.MetaModel, id: meta.id, version: meta.version });
+      refs.push({ kind: PackageKind.Ontology, id: meta.id, version: meta.version });
     }
     for (const library of manifest.libraries ?? [])
     {

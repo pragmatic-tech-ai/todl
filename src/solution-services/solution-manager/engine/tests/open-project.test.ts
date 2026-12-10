@@ -118,7 +118,7 @@ function makeService(opts?: {
         },
     };
     const factories: IProjectFactoryRegistry = {
-        factoryFor: (type) => (type === 'architecture' ? new FakeProjectFactory() : undefined),
+        factoryFor: (type) => (type === 'application' ? new FakeProjectFactory() : undefined),
         All: () => [],
     };
     const prompts = new ScriptedPrompts(
@@ -162,7 +162,7 @@ async function seedProject(roots: Map<string, FakeStorage>, location: string, ty
 
 test('OpenProject with no active solution creates an untitled ambient solution and adds the member', async () => {
     const { svc, roots } = makeService();
-    await seedProject(roots, '/work/api', 'architecture');
+    await seedProject(roots, '/work/api', 'application');
     const m = await svc.OpenProject('/work/api');
     assert.equal(svc.ActiveSolution!.HasLocation, false);          // ambient untitled
     assert.equal(svc.ActiveSolution!.Members.ToArray().length, 1);
@@ -171,14 +171,14 @@ test('OpenProject with no active solution creates an untitled ambient solution a
 
 test('OpenProject on an untitled ambient solution leaves it non-dirty', async () => {
     const { svc, roots } = makeService();
-    await seedProject(roots, '/work/api', 'architecture');
+    await seedProject(roots, '/work/api', 'application');
     await svc.OpenProject('/work/api');
     assert.equal(svc.ActiveSolution!.IsDirty, false);              // loose membership isn't unsaved content
 });
 
 test('OpenProject dedupes by location (second call returns the same member)', async () => {
     const { svc, roots } = makeService();
-    await seedProject(roots, '/work/api', 'architecture');
+    await seedProject(roots, '/work/api', 'application');
     const first = await svc.OpenProject('/work/api');
     const second = await svc.OpenProject('/work/api');
     assert.equal(second, first);
@@ -189,7 +189,7 @@ test('OpenProject into a titled solution resolves the member under the solution 
     const { svc, roots } = makeService();
     await svc.NewSolution('/work/sol');                            // titled: Storage.Root === '/work/sol'
     await svc.Save();                                              // clean
-    await seedProject(roots, '/work/sol/api', 'architecture');
+    await seedProject(roots, '/work/sol/api', 'application');
     const m = await svc.OpenProject('/work/sol/api');
     assert.equal(m.Ref.path, 'api');                              // relative to the solution root
     assert.equal(m.IsResolved, true);
@@ -199,7 +199,7 @@ test('OpenProject into a titled solution resolves the member under the solution 
 test("a local titled solution's member storage still resolves an OS path", async () => {
     const { svc, roots } = makeService({ localStorages: true });
     await svc.NewSolution('/work/sol');
-    await seedProject(roots, '/work/sol/api', 'architecture');
+    await seedProject(roots, '/work/sol/api', 'application');
     const m = await svc.OpenProject('/work/sol/api');
     assert.equal(m.Storage!.Root, '/work/sol/api');
     assert.equal(isLocalFileAccess(m.Storage!), true);
@@ -208,7 +208,7 @@ test("a local titled solution's member storage still resolves an OS path", async
 
 test('CloseProject removes the member from the active solution', async () => {
     const { svc, roots } = makeService();
-    await seedProject(roots, '/work/api', 'architecture');
+    await seedProject(roots, '/work/api', 'application');
     const m = await svc.OpenProject('/work/api');
     await svc.CloseProject(m);
     assert.equal(svc.ActiveSolution!.Members.ToArray().length, 0);
@@ -216,7 +216,7 @@ test('CloseProject removes the member from the active solution', async () => {
 
 test('CloseProject on an untitled solution leaves it non-dirty', async () => {
     const { svc, roots } = makeService();
-    await seedProject(roots, '/work/api', 'architecture');
+    await seedProject(roots, '/work/api', 'application');
     const m = await svc.OpenProject('/work/api');
     await svc.CloseProject(m);
     assert.equal(svc.ActiveSolution!.IsDirty, false);
@@ -224,5 +224,5 @@ test('CloseProject on an untitled solution leaves it non-dirty', async () => {
 
 test('CloseProject with no active solution is a no-op', async () => {
     const { svc } = makeService();
-    await assert.doesNotReject(svc.CloseProject({ Ref: { path: 'x', type: 'architecture' } } as never));
+    await assert.doesNotReject(svc.CloseProject({ Ref: { path: 'x', type: 'application' } } as never));
 });

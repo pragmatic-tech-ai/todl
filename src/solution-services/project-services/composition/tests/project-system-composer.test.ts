@@ -7,9 +7,9 @@ import { ProjectGeneratorRegistryKey } from "../../generators/project-generator-
 import { ProjectEventsKey, ProjectEventKind } from "../../generators/project-events.js";
 import { PresentationBakerKey } from "../../core/presentation-baker.js";
 import { DefaultPresentationBaker } from "../../core/default-presentation-baker.js";
-import { MetaModelProjectFactory } from "../../meta-model-project/meta-model-project-factory.js";
+import { OntologyProjectFactory } from "../../ontology-project/ontology-project-factory.js";
 import { LibraryProjectFactory } from "../../library-project/library-project-factory.js";
-import { ArchitectureProjectFactory } from "../../architecture-project/architecture-project-factory.js";
+import { AppProjectFactory } from "../../app-project/app-project-factory.js";
 import { BuildSystemRegistryKey } from "../build-system-registry-key.js";
 import { NpmPackageBuildSystem } from "../../../todl-build-system/npm/npm-package-build-system.js";
 import { HtmlBundleBuildSystem } from "../../../todl-build-system/html-bundle/html-bundle-build-system.js";
@@ -115,7 +115,7 @@ class ComposerFixtures
     public static ArchManifest(): ProjectManifest
     {
         return {
-            type: ProjectType.Architecture,
+            type: ProjectType.App,
             name: "Test Architecture",
             version: 1,
             id: "test-architecture",
@@ -128,7 +128,7 @@ class ComposerFixtures
     {
         return {
             ...ComposerFixtures.ArchManifest(),
-            metaModels: [{ id: ComposerFixtures.BoundMetaModelId, version: ComposerFixtures.BoundMetaModelVersion }],
+            ontologies: [{ id: ComposerFixtures.BoundMetaModelId, version: ComposerFixtures.BoundMetaModelVersion }],
         };
     }
 
@@ -163,13 +163,13 @@ class ComposerFixtures
 
     // An open, unpublished meta-model member's storage: project.plexus (id/version
     // matching BoundArchManifest's binding) + the .todl declaring `acme.Widget` — the
-    // live sibling a consumer's metaModels binding resolves against when a
+    // live sibling a consumer's ontologies binding resolves against when a
     // SolutionManagerService is registered (instead of the published store).
     public static async LiveMetaModelStorage(): Promise<FakeStorage>
     {
         const storage = new FakeStorage();
         const manifest: ProjectManifest = {
-            type: ProjectType.MetaModel,
+            type: ProjectType.Ontology,
             name: "Acme Meta",
             version: 1,
             id: ComposerFixtures.BoundMetaModelId,
@@ -213,9 +213,9 @@ describe("ProjectSystemComposer", () =>
         ProjectSystemComposer.Compose(provider);
 
         const factories = provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(MetaModelProjectFactory.ProjectType) instanceof MetaModelProjectFactory);
+        assert.ok(factories.factoryFor(OntologyProjectFactory.ProjectType) instanceof OntologyProjectFactory);
         assert.ok(factories.factoryFor(LibraryProjectFactory.ProjectType) instanceof LibraryProjectFactory);
-        assert.ok(factories.factoryFor(ArchitectureProjectFactory.ProjectType) instanceof ArchitectureProjectFactory);
+        assert.ok(factories.factoryFor(AppProjectFactory.ProjectType) instanceof AppProjectFactory);
     });
 
     test("Compose (browser-safe core) seeds npm-package but NOT the node-bound html-bundle", () =>
@@ -234,7 +234,7 @@ describe("ProjectSystemComposer", () =>
         ProjectSystemComposer.Compose(provider);
 
         const generators = provider.getRequired(ProjectGeneratorRegistryKey);
-        const forArch = generators.For(ArchitectureProjectFactory.ProjectType);
+        const forArch = generators.For(AppProjectFactory.ProjectType);
 
         assert.equal(forArch.length, 4);
         assert.equal(forArch.filter((g) => g instanceof DtoGenerator).length, 1);
@@ -292,7 +292,7 @@ describe("ProjectSystemComposer", () =>
 
         await events.Raise({
             Kind: ProjectEventKind.Created,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: project,
             Manifest: ComposerFixtures.ArchManifest(),
         });
@@ -311,7 +311,7 @@ describe("ProjectSystemComposer", () =>
         const project = await ComposerFixtures.ArchProject();
         await provider.getRequired(ProjectEventsKey).Raise({
             Kind: ProjectEventKind.Created,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: project,
             Manifest: ComposerFixtures.BoundArchManifest(),
         });
@@ -335,7 +335,7 @@ describe("ProjectSystemComposer", () =>
 
         await provider.getRequired(ProjectEventsKey).Raise({
             Kind: ProjectEventKind.Created,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: await ComposerFixtures.ArchProject(),
             Manifest: ComposerFixtures.BoundArchManifest(),
         });
@@ -348,7 +348,7 @@ describe("ProjectSystemComposer", () =>
         const provider = new ServiceProvider();
         ProjectSystemComposer.Compose(provider);
         provider.registerInstance(SolutionManagerService.Key, ComposerFixtures.FakeSolutionManager([
-            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.MetaModel, storage: await ComposerFixtures.LiveMetaModelStorage() },
+            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.Ontology, storage: await ComposerFixtures.LiveMetaModelStorage() },
         ]));
         const store = new RecordingPackageStore();
         provider.registerInstance(PackageStoreKey, store);
@@ -356,7 +356,7 @@ describe("ProjectSystemComposer", () =>
         const project = await ComposerFixtures.ConsumerProject();
         await provider.getRequired(ProjectEventsKey).Raise({
             Kind: ProjectEventKind.Created,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: project,
             Manifest: ComposerFixtures.BoundArchManifest(),
         });
@@ -378,7 +378,7 @@ describe("ProjectSystemComposer", () =>
         ProjectSystemComposer.Compose(provider);
         const liveMetaModel = await ComposerFixtures.LiveMetaModelStorageCounting();
         const manager = new SubscriptionSpyManager([
-            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.MetaModel, storage: liveMetaModel },
+            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.Ontology, storage: liveMetaModel },
         ]);
         provider.registerInstance(SolutionManagerService.Key, manager as unknown as SolutionManagerService);
 
@@ -398,7 +398,7 @@ describe("ProjectSystemComposer", () =>
             const project = await ComposerFixtures.ConsumerProject();
             await provider.getRequired(ProjectEventsKey).Raise({
                 Kind: ProjectEventKind.Created,
-                ProjectType: ArchitectureProjectFactory.ProjectType,
+                ProjectType: AppProjectFactory.ProjectType,
                 Project: project,
                 Manifest: ComposerFixtures.BoundArchManifest(),
             });
@@ -430,7 +430,7 @@ describe("ProjectSystemComposer", () =>
         const project = await ComposerFixtures.ArchProject();
         await provider.getRequired(ProjectEventsKey).Raise({
             Kind: ProjectEventKind.Created,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: project,
             Manifest: ComposerFixtures.ArchManifest(),
         });
@@ -452,7 +452,7 @@ describe("NodeProjectSystemComposer", () =>
         assert.ok(buildSystems.Get(HtmlBundleId) instanceof HtmlBundleBuildSystem);
 
         const factories = provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(ArchitectureProjectFactory.ProjectType) instanceof ArchitectureProjectFactory);
+        assert.ok(factories.factoryFor(AppProjectFactory.ProjectType) instanceof AppProjectFactory);
         assert.ok(provider.getRequired(PresentationBakerKey) instanceof DefaultPresentationBaker);
     });
 
@@ -461,7 +461,7 @@ describe("NodeProjectSystemComposer", () =>
         const provider = new ServiceProvider();
         NodeProjectSystemComposer.Compose(provider);
 
-        const forArch = provider.getRequired(ProjectGeneratorRegistryKey).For(ArchitectureProjectFactory.ProjectType);
+        const forArch = provider.getRequired(ProjectGeneratorRegistryKey).For(AppProjectFactory.ProjectType);
         assert.equal(forArch.length, 4);
     });
 });

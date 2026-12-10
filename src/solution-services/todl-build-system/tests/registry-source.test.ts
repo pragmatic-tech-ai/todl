@@ -66,7 +66,7 @@ describe("RegistrySource", () =>
         const doc: PackageDocument = {
             nodes: [{ id: "n1", type: "concept" } as never],
             edges: [],
-            dependencies: [{ kind: PackageKind.MetaModel, id: "mm", version: "0.1.0" }],
+            dependencies: [{ kind: PackageKind.Ontology, id: "mm", version: "0.1.0" }],
         };
         const registry = new FakeRegistry();
         registry.Serve("@pragmatic-tech-ai/microsoft", tarballFor("@pragmatic-tech-ai/microsoft", doc));

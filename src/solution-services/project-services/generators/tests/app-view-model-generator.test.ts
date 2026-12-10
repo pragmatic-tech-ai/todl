@@ -32,7 +32,7 @@ class Harness
 test("scaffolds src/main.ts with the <Project>App view-model", async () =>
 {
     const project = new FakeStorage();
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "test_waf_architectures", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "test_waf_architectures", version: 1 };
     const generator = new AppViewModelGenerator();
     const result = await generator.Generate(Harness.ContextFor(manifest, project));
     assert.deepEqual(result.Written, [OUTPUT_FILE]);
@@ -54,7 +54,7 @@ test("scaffolds src/main.ts with the <Project>App view-model", async () =>
 test("names the class from manifest id but greets with the raw name", async () =>
 {
     const project = new FakeStorage();
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "my_proj", id: "real_id", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "my_proj", id: "real_id", version: 1 };
     await new AppViewModelGenerator().Generate(Harness.ContextFor(manifest, project));
     const out = await project.ReadText(OUTPUT_FILE);
     assert.match(out, /export class RealIdApp extends Observable/);
@@ -65,7 +65,7 @@ test("never overwrites a user-edited src/main.ts", async () =>
 {
     const project = new FakeStorage();
     await project.WriteText(OUTPUT_FILE, "user edits");
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "a_b", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "a_b", version: 1 };
     const result = await new AppViewModelGenerator().Generate(Harness.ContextFor(manifest, project));
     assert.deepEqual(result.Skipped, [OUTPUT_FILE]);
     assert.equal(await project.ReadText(OUTPUT_FILE), "user edits");

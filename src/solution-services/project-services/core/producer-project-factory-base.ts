@@ -20,7 +20,7 @@ export interface ProducerManifest extends ProjectManifestEnvelope
 {
     id: string
     packageVersion: string
-    metaModels?: readonly PublishedBaseModelReference[]
+    ontologies?: readonly PublishedBaseModelReference[]
     libraries?: readonly PublishedBaseModelReference[]
     description?: string
 }
@@ -42,14 +42,14 @@ export abstract class ProducerProjectFactory extends TodlProjectFactory
 
     // Whether this producer must be authored against at least one meta-model (a library
     // does; a meta-model does not). Only gates publish; resolution is uniform either way.
-    public readonly requiresMetaModel: boolean = false
+    public readonly requiresOntology: boolean = false
 
     protected buildManifest(name: string, bindings?: ProjectBaseModelBindings): ProjectManifestEnvelope
     {
         const manifest: ProducerManifest = {
             type: this.typeId, name, version: 1,
             id: ProducerProjectFactory.slugify(name), packageVersion: '0.1.0',
-            ...(bindings?.metaModels !== undefined && bindings.metaModels.length > 0 ? { metaModels: bindings.metaModels } : {}),
+            ...(bindings?.ontologies !== undefined && bindings.ontologies.length > 0 ? { ontologies: bindings.ontologies } : {}),
             ...(bindings?.libraries !== undefined && bindings.libraries.length > 0 ? { libraries: bindings.libraries } : {}),
         }
         return manifest

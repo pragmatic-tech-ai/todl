@@ -80,7 +80,7 @@ describe("BuildSystemRegistry", () =>
     {
         const registry = new BuildSystemRegistry<CoreBuildContext, FakeTarget>();
         const lib = new FakeSystem("lib", [], "library");
-        const meta = new FakeSystem("meta", [], "meta-model");
+        const meta = new FakeSystem("meta", [], "ontology");
         registry.Register(lib);
         registry.Register(meta);
         const applicable = registry.For(targetOf("library"));

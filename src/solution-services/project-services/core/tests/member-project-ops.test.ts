@@ -16,7 +16,7 @@ import { ComposedDouble } from "../../../solution-manager/engine/tests/composed-
 class VersionedFactory extends FakeProjectFactory
 {
     public override readonly formats: readonly ProjectFileFormat[] = [{ extension: '.todl', kind: 'todl', displayName: 'TODL' }]
-    public readonly requiresMetaModel = true
+    public readonly requiresOntology = true
     public version = '1.2.3'
     public scaffoldCalls = 0
     public async getVersion(_s: IStorage): Promise<string> { return this.version }
@@ -136,7 +136,7 @@ test('RefreshBases invalidates by manifest id; no manifest id or storage is a no
     await ops.RefreshBases(noStorage)
     assert.equal(resolver.StaleMemberIds, before)
 
-    const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: 'mm', version: 1, id: 'mm', packageVersion: '1.0.0' }
+    const manifest: ProjectManifest = { type: ProjectType.Ontology, name: 'mm', version: 1, id: 'mm', packageVersion: '1.0.0' }
     await ops.RefreshBases(Fixtures.Member('fake', { [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest) }))
     assert.ok(resolver.StaleMemberIds.has('mm'))
 })

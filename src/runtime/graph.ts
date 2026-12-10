@@ -24,9 +24,9 @@ export class Graph
   private readonly documents: TodlDocument[];
   private repository: Repository;
 
-  constructor(metaModels: readonly TodlDocument[], libraries: readonly TodlDocument[])
+  constructor(ontologies: readonly TodlDocument[], libraries: readonly TodlDocument[])
   {
-    this.documents = [...metaModels, ...libraries];
+    this.documents = [...ontologies, ...libraries];
     this.repository = this.compose();
   }
 
@@ -68,9 +68,9 @@ export class Graph
 /** The static entry point (design: todl-runtime-surface §4). */
 export const TODL = {
   /** Compose an assembly's meta-models + libraries into a runtime schema graph. */
-  ComposeGraph(metaModels: readonly TodlDocument[], libraries: readonly TodlDocument[]): Graph
+  ComposeGraph(ontologies: readonly TodlDocument[], libraries: readonly TodlDocument[]): Graph
   {
-    return new Graph(metaModels, libraries);
+    return new Graph(ontologies, libraries);
   },
 
   /** Populate a graph's models from a source (async: sources may be I/O-backed). */

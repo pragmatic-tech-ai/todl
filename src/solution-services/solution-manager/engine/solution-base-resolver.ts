@@ -39,7 +39,7 @@ interface LiveBase
 // own bases resolve through the same instance. TODL-side, host-free.
 //
 // Task 3 layers a per-member compile cache, a dependency graph derived from each
-// member's own metaModels/libraries bindings, and a stale signal on top: Invalidate
+// member's own ontologies/libraries bindings, and a stale signal on top: Invalidate
 // evicts a member plus its transitive dependents and raises StaleMemberIds so a
 // Wave-3 host can react (re-run diagnostics, re-render). Task 13 drives that targeted
 // Invalidate from the SolutionLanguageService on each solution lifecycle event, so
@@ -58,7 +58,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
 
     // The per-member compile cache (keyed by manifest id) and the forward
     // dependency graph it doubles as bookkeeping for: memberId -> the base ids its
-    // OWN manifest binds (metaModels + libraries). dependentsOf(id) is the reverse
+    // OWN manifest binds (ontologies + libraries). dependentsOf(id) is the reverse
     // of this map, computed on demand — Wave 1's graph is small enough that a scan
     // per Invalidate is simpler and safer than maintaining a maintained reverse index.
     private readonly cache = new Map<string, SourcedPackage>()
@@ -153,7 +153,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
     {
         const manifest = await this.readManifest(consumerStorage)
         const out = new Set<string>()
-        for (const ref of manifest?.metaModels ?? []) await this.collectPublishedRef(ref, ProjectType.MetaModel, out)
+        for (const ref of manifest?.ontologies ?? []) await this.collectPublishedRef(ref, ProjectType.Ontology, out)
         for (const ref of manifest?.libraries ?? []) await this.collectPublishedRef(ref, ProjectType.Library, out)
         return out
     }
@@ -184,7 +184,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
     {
         const manifest = await this.readManifest(consumerStorage)
         if (manifest === undefined) return undefined
-        if (manifest.type !== ProjectType.MetaModel && manifest.type !== ProjectType.Library) return undefined
+        if (manifest.type !== ProjectType.Ontology && manifest.type !== ProjectType.Library) return undefined
         return manifest.id
     }
 
@@ -212,7 +212,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
         if (sourced === undefined) return
         for (const dep of sourced.Dependencies)
         {
-            const depKind = dep.kind === PackageKind.Library ? ProjectType.Library : ProjectType.MetaModel
+            const depKind = dep.kind === PackageKind.Library ? ProjectType.Library : ProjectType.Ontology
             await this.collectPublishedRef({ id: dep.id, version: dep.version }, depKind, out)
         }
     }
@@ -222,8 +222,8 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
         const bases: LiveBase[] = []
         const problems: string[] = []
         const originOf = new Map<string, WikiOrigin>()
-        for (const ref of manifest.metaModels ?? [])
-            await this.resolveOneBase(ref, ProjectType.MetaModel, storage, path, seenPub, bases, problems, originOf, context)
+        for (const ref of manifest.ontologies ?? [])
+            await this.resolveOneBase(ref, ProjectType.Ontology, storage, path, seenPub, bases, problems, originOf, context)
         for (const ref of manifest.libraries ?? [])
             await this.resolveOneBase(ref, ProjectType.Library, storage, path, seenPub, bases, problems, originOf, context)
         return { bases, problems, originOf }
@@ -236,7 +236,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
         context: PackageResolutionContext,
     ): Promise<void>
     {
-        // A binding's `kind` (metaModels vs libraries) says which array the consumer
+        // A binding's `kind` (ontologies vs libraries) says which array the consumer
         // declared the ref under, not what the producer's own manifest.type must be —
         // a manifest may name a ref under either list independent of the target's own
         // declared type (e.g. a library binding another library's own self-reference).
@@ -332,7 +332,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
         SolutionBaseResolver.tagOrigin(originOf, sourced.Document, WikiLocator.PackageOrigin(ref.id, ref.version))
         for (const dep of sourced.Dependencies)
         {
-            const depKind = dep.kind === PackageKind.Library ? ProjectType.Library : ProjectType.MetaModel
+            const depKind = dep.kind === PackageKind.Library ? ProjectType.Library : ProjectType.Ontology
             await this.resolvePublishedBase({ id: dep.id, version: dep.version }, depKind, seenPub, bases, problems, originOf, context)
         }
     }
@@ -345,7 +345,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
 
     private static packageKindOf(kind: ProjectType): PackageKind
     {
-        return kind === ProjectType.Library ? PackageKind.Library : PackageKind.MetaModel
+        return kind === ProjectType.Library ? PackageKind.Library : PackageKind.Ontology
     }
 
     // Safe message extraction from a caught live-compile exception (e.g. a
@@ -428,7 +428,7 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
             if (storage === undefined) continue
             const manifest = parseManifest(await storage.ReadText(PROJECT_MANIFEST_FILENAME))
             if (manifest.id !== id) continue
-            if (manifest.type !== ProjectType.MetaModel && manifest.type !== ProjectType.Library) continue
+            if (manifest.type !== ProjectType.Ontology && manifest.type !== ProjectType.Library) continue
             return { storage, manifest }
         }
         return undefined
@@ -457,12 +457,12 @@ export class SolutionBaseResolver extends ServiceBase implements IPackageSource,
         }
     }
 
-    // The ids a manifest itself binds as bases (its metaModels + libraries
+    // The ids a manifest itself binds as bases (its ontologies + libraries
     // references) — the forward edge(s) `id -> baseIds` recorded in baseIdsOf.
     private static baseIdsOf(manifest: ProjectManifest): ReadonlySet<string>
     {
         const ids = new Set<string>()
-        for (const ref of manifest.metaModels ?? []) ids.add(ref.id)
+        for (const ref of manifest.ontologies ?? []) ids.add(ref.id)
         for (const ref of manifest.libraries ?? []) ids.add(ref.id)
         return ids
     }

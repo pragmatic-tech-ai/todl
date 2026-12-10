@@ -43,11 +43,11 @@ async function backendsWith(id: string, version: string, doc: TodlDocument): Pro
   return new StoragePackageStore(store);
 }
 
-const metaDoc = toJSON(check(sources("meta-models/tech-architecture")).model);
+const metaDoc = toJSON(check(sources("ontologies/tech-architecture")).model);
 
 test("compiles a meta-model into the npm package layout", async () => {
   const sink = new MemorySink();
-  const project: Project = { directory: "/x", manifest: manifest("meta-models/tech-architecture"), sources: sources("meta-models/tech-architecture"), resources: [] };
+  const project: Project = { directory: "/x", manifest: manifest("ontologies/tech-architecture"), sources: sources("ontologies/tech-architecture"), resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(project), createSink: () => sink });
 
   const result = await compiler.compile("/x");
@@ -55,7 +55,7 @@ test("compiles a meta-model into the npm package layout", async () => {
   for (const f of ["package.json", "model.json", "index.js", "index.d.ts"]) assert.ok(sink.files.has(f), `wrote ${f}`);
   assert.ok([...sink.files.keys()].some((p) => p.startsWith("src/")), "wrote src/");
   const pkg = JSON.parse(sink.files.get("package.json") as string);
-  assert.deepEqual(pkg.todl, { kind: "meta-model", id: "todl-test-tech-architecture" });
+  assert.deepEqual(pkg.todl, { kind: "ontology", id: "todl-test-tech-architecture" });
   assert.match(sink.files.get("index.js") as string, /export const document =/);
   assert.ok(result.package, "returns the in-memory package");
 });
@@ -83,8 +83,8 @@ test("packs non-.todl resources verbatim under resources/", async () => {
   const enc = new TextEncoder();
   const project: Project = {
     directory: "/x",
-    manifest: manifest("meta-models/tech-architecture"),
-    sources: sources("meta-models/tech-architecture"),
+    manifest: manifest("ontologies/tech-architecture"),
+    sources: sources("ontologies/tech-architecture"),
     resources: [
       { path: "theme.mu", bytes: enc.encode("resources T {}") },
       { path: "img/logo.svg", bytes: enc.encode("<svg/>") },
@@ -101,7 +101,7 @@ test("packs non-.todl resources verbatim under resources/", async () => {
 
 test("a failing compile writes nothing and returns errors", async () => {
   const sink = new MemorySink();
-  const bad: Project = { directory: "/x", manifest: manifest("meta-models/tech-architecture"), sources: [{ uri: "bad.todl", text: "element Broken : DoesNotExist;\n" }], resources: [] };
+  const bad: Project = { directory: "/x", manifest: manifest("ontologies/tech-architecture"), sources: [{ uri: "bad.todl", text: "element Broken : DoesNotExist;\n" }], resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(bad), createSink: () => sink });
 
   const result = await compiler.compile("/x");
@@ -111,7 +111,7 @@ test("a failing compile writes nothing and returns errors", async () => {
 });
 
 test("refuses to compile a project with no publishable id", async () => {
-  const idless = parseManifest(JSON.stringify({ type: "architecture", name: "todl-test-arch", version: 1 }));
+  const idless = parseManifest(JSON.stringify({ type: "application", name: "todl-test-arch", version: 1 }));
   const project: Project = { directory: "/x", manifest: idless, sources: [], resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(project), createSink: () => new MemorySink() });
   await assert.rejects(compiler.compile("/x"), /no id to publish/);

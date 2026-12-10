@@ -25,26 +25,26 @@ function factory(provider: ServiceProvider = new ServiceProvider()): LibraryProj
 test('declares the library type, meta-model need, and .todl format', () => {
     const f = factory()
     assert.equal(LibraryProjectFactory.ProjectType, 'library')
-    assert.equal(f.requiresMetaModel, true)
+    assert.equal(f.requiresOntology, true)
     assert.equal(f.formats[0]!.kind, ProjectNodeKind.Todl)
     assert.equal(f.typeId, 'library')
 })
 
 test('createProject binds the meta-models and writes id/packageVersion + scaffold', async (t) => {
     const storage = await tempDir(t)
-    await factory().createProject(storage, 'AWS Lib', { metaModels: [META_REF] })
+    await factory().createProject(storage, 'AWS Lib', { ontologies: [META_REF] })
     const m = JSON.parse(await storage.ReadText('project.plexus'))
     assert.equal(m.type, 'library')
     assert.equal(m.id, 'aws-lib')
     assert.equal(m.packageVersion, '0.1.0')
-    assert.deepEqual(m.metaModels, [META_REF])
+    assert.deepEqual(m.ontologies, [META_REF])
     assert.match(await storage.ReadText('CLAUDE.md'), /library/i)
 })
 
 test('getVersion / setVersion round-trip through the manifest', async (t) => {
     const storage = await tempDir(t)
     const f = factory()
-    await f.createProject(storage, 'L', { metaModels: [META_REF] })
+    await f.createProject(storage, 'L', { ontologies: [META_REF] })
     assert.equal(await f.getVersion(storage), '0.1.0')
     await f.setVersion(storage, '9.9.9')
     assert.equal(await f.getVersion(storage), '9.9.9')

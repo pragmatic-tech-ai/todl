@@ -4,9 +4,9 @@ import { ServiceProvider, CompositionRoot, HostKind } from "@pragmatic-tech-ai/t
 import { ProjectFactoryRegistryKey } from "../../../solution-manager/engine/host-services.js";
 import { PresentationBakerKey } from "../../core/presentation-baker.js";
 import { DefaultPresentationBaker } from "../../core/default-presentation-baker.js";
-import { MetaModelProjectFactory } from "../../meta-model-project/meta-model-project-factory.js";
+import { OntologyProjectFactory } from "../../ontology-project/ontology-project-factory.js";
 import { LibraryProjectFactory } from "../../library-project/library-project-factory.js";
-import { ArchitectureProjectFactory } from "../../architecture-project/architecture-project-factory.js";
+import { AppProjectFactory } from "../../app-project/app-project-factory.js";
 import { BuildSystemRegistryKey } from "../build-system-registry-key.js";
 import { NpmPackageBuildSystem } from "../../../todl-build-system/npm/npm-package-build-system.js";
 import { TodlProjectSystemModule } from "../todl-project-system-module.js";
@@ -27,7 +27,7 @@ describe("TodlProjectSystemModule", () =>
         new TodlProjectSystemModule().RegisterServices(provider);
 
         const factories = provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(MetaModelProjectFactory.ProjectType) instanceof MetaModelProjectFactory);
+        assert.ok(factories.factoryFor(OntologyProjectFactory.ProjectType) instanceof OntologyProjectFactory);
 
         const buildSystems = provider.getRequired(BuildSystemRegistryKey);
         assert.ok(buildSystems.Get(NpmPackageId) instanceof NpmPackageBuildSystem);
@@ -52,7 +52,7 @@ describe("TodlProjectSystemModule", () =>
         const factories = provider.getRequired(ProjectFactoryRegistryKey);
         assert.deepEqual(
             factories.All().map((f) => f.typeId).sort(),
-            [ArchitectureProjectFactory.ProjectType, LibraryProjectFactory.ProjectType, MetaModelProjectFactory.ProjectType].sort(),
+            [AppProjectFactory.ProjectType, LibraryProjectFactory.ProjectType, OntologyProjectFactory.ProjectType].sort(),
         );
         assert.equal(factories.factoryFor(UnknownTypeId), undefined);
     });
@@ -63,7 +63,7 @@ describe("TodlProjectSystemModule", () =>
         root.AddModule(TodlProjectSystemModule);
 
         const factories = root.Provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(ArchitectureProjectFactory.ProjectType) instanceof ArchitectureProjectFactory);
+        assert.ok(factories.factoryFor(AppProjectFactory.ProjectType) instanceof AppProjectFactory);
         assert.ok(root.Provider.getRequired(BuildSystemRegistryKey).Get(NpmPackageId) instanceof NpmPackageBuildSystem);
         assert.equal(root.Provider.getRequired(BuildSystemRegistryKey).Get(HtmlBundleId), undefined);
     });
@@ -77,7 +77,7 @@ describe("TodlNodeProjectSystemModule", () =>
         new TodlNodeProjectSystemModule().RegisterServices(provider);
 
         const factories = provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(MetaModelProjectFactory.ProjectType) instanceof MetaModelProjectFactory);
+        assert.ok(factories.factoryFor(OntologyProjectFactory.ProjectType) instanceof OntologyProjectFactory);
 
         const buildSystems = provider.getRequired(BuildSystemRegistryKey);
         assert.ok(buildSystems.Get(NpmPackageId) instanceof NpmPackageBuildSystem);
@@ -101,7 +101,7 @@ describe("ProjectSystemContribution", () =>
         new ProjectSystemContribution().Contribute(root);
 
         const factories = root.Provider.getRequired(ProjectFactoryRegistryKey);
-        assert.ok(factories.factoryFor(MetaModelProjectFactory.ProjectType) instanceof MetaModelProjectFactory);
+        assert.ok(factories.factoryFor(OntologyProjectFactory.ProjectType) instanceof OntologyProjectFactory);
 
         const buildSystems = root.Provider.getRequired(BuildSystemRegistryKey);
         assert.ok(buildSystems.Get(NpmPackageId) instanceof NpmPackageBuildSystem);

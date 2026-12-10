@@ -11,10 +11,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 const SOURCES = [
   { name: "TODL_MANUAL_SOURCE", file: "todl-manual.md" },
   { name: "TODL_RULES_SOURCE", file: "todl-rules.md" },
-  { name: "ARCHITECTURE_CLAUDE_ROOT", file: "architecture/claude-root.md" },
-  { name: "META_MODEL_CLAUDE_ROOT", file: "meta-model/claude-root.md" },
-  { name: "META_MODEL_GUIDE", file: "meta-model/meta-model-guide.md" },
-  { name: "META_MODEL_NEW_CONCEPT", file: "meta-model/new-concept.md" },
+  { name: "APP_CLAUDE_ROOT", file: "app/claude-root.md" },
+  { name: "ONTOLOGY_CLAUDE_ROOT", file: "ontology/claude-root.md" },
+  { name: "ONTOLOGY_GUIDE", file: "ontology/ontology-guide.md" },
+  { name: "ONTOLOGY_NEW_CONCEPT", file: "ontology/new-concept.md" },
   { name: "LIBRARY_CLAUDE_ROOT", file: "library/claude-root.md" },
 ];
 

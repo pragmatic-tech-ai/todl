@@ -32,7 +32,7 @@ test('ResolveBasesFor threads the consumer id to the published source context', 
     const resolver = new SolutionBaseResolver(provider)
 
     const consumer = new FakeStorage()
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: 'my-arch', version: 1, id: 'my-arch', packageVersion: '1.0.0', metaModels: [{ id: 'core', version: '1.0.0' }] }
+    const manifest: ProjectManifest = { type: ProjectType.App, name: 'my-arch', version: 1, id: 'my-arch', packageVersion: '1.0.0', ontologies: [{ id: 'core', version: '1.0.0' }] }
     consumer.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify(manifest))
 
     await resolver.ResolveBasesFor(consumer)
@@ -60,7 +60,7 @@ test('ResolveBasesFor threads the architecture name as the consumer id when ther
     const resolver = new SolutionBaseResolver(provider)
 
     const consumer = new FakeStorage()
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: 'city-model', version: 1, metaModels: [{ id: 'core', version: '1.0.0' }] }
+    const manifest: ProjectManifest = { type: ProjectType.App, name: 'city-model', version: 1, ontologies: [{ id: 'core', version: '1.0.0' }] }
     consumer.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify(manifest))
 
     await resolver.ResolveBasesFor(consumer)
@@ -76,10 +76,10 @@ test('ConsumerIdOf yields the package id for a producer and the name for an arch
     const resolver = new SolutionBaseResolver(provider)
 
     const producer = new FakeStorage()
-    producer.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: ProjectType.MetaModel, name: 'Core MM', version: 1, id: 'core', packageVersion: '1.0.0' } satisfies ProjectManifest))
+    producer.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: ProjectType.Ontology, name: 'Core MM', version: 1, id: 'core', packageVersion: '1.0.0' } satisfies ProjectManifest))
     assert.equal(await resolver.ConsumerIdOf(producer), 'core')
 
     const arch = new FakeStorage()
-    arch.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: ProjectType.Architecture, name: 'city-model', version: 1 } satisfies ProjectManifest))
+    arch.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify({ type: ProjectType.App, name: 'city-model', version: 1 } satisfies ProjectManifest))
     assert.equal(await resolver.ConsumerIdOf(arch), 'city-model')
 })

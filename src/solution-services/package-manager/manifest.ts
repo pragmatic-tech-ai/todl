@@ -4,12 +4,14 @@
  * the npm `package.json` is generated from it at pack time (see package-json.ts).
  */
 
+import { ProjectVocabulary } from "./project-vocabulary.js";
+
 /** The kind of TODL project a manifest describes. */
 export enum ProjectType
 {
-  MetaModel = "meta-model",
+  Ontology = "ontology",
   Library = "library",
-  Architecture = "architecture",
+  App = "application",
 }
 
 /** A pinned dependency on another TODL package — id + exact version (no ranges). */
@@ -20,9 +22,9 @@ export interface DependencyRef
 }
 
 /**
- * A parsed `project.plexus`. Meta-models and libraries are the same internally: both
- * carry `id` + `packageVersion` and may declare any number of `metaModels` + `libraries`
- * base references. An architecture carries the same bindings but is not published (it is
+ * A parsed `project.plexus`. Ontologies and libraries are the same internally: both
+ * carry `id` + `packageVersion` and may declare any number of `ontologies` + `libraries`
+ * base references. An app carries the same bindings but is not published (it is
  * built by the application build system) and uses `name` as its id.
  */
 export interface ProjectManifest
@@ -31,28 +33,31 @@ export interface ProjectManifest
   name: string;
   /** The `project.plexus` format version — NOT the package version. */
   version: number;
-  /** Package id. Meta-models and libraries carry it; an architecture uses `name`. */
+  /** Package id. Ontologies and libraries carry it; an app uses `name`. */
   id?: string;
-  /** Published version of the package (meta-model or library). */
+  /** Published version of the package (ontology or library). */
   packageVersion?: string;
-  /** The meta-models this project is authored against (any number). */
-  metaModels?: DependencyRef[];
+  /** The ontologies this project is authored against (any number). */
+  ontologies?: DependencyRef[];
   /** The libraries this project draws on (any number). */
   libraries?: DependencyRef[];
-  /** Other architectures this architecture composes (nested sub-graphs). */
-  architectures?: DependencyRef[];
+  /** Other apps this app composes (nested sub-graphs). */
+  applications?: DependencyRef[];
 }
 
 /**
- * The pre-plural-bindings fields an older `project.plexus` may still carry on disk.
- * Projects authored before the plural-bindings schema used a singular `metaModel`
- * and a type-specific version field (`modelVersion` for meta-models, `libVersion`
- * for libraries); ManifestParser maps them onto the current schema at parse time so
- * such projects keep loading — and resolving their bases — without a manual migration.
+ * The fields an older `project.plexus` may still carry on disk. Pre-plural-bindings
+ * projects used a singular `metaModel` and a type-specific version field (`modelVersion`,
+ * `libVersion`); pre-rename projects used the plural binding keys `metaModels` /
+ * `architectures` and the type values `meta-model` / `architecture`. ManifestParser maps
+ * all of these onto the current schema at parse time so such projects keep loading — and
+ * resolving their bases — without a manual migration.
  */
 interface LegacyManifestFields
 {
   metaModel?: DependencyRef;
+  metaModels?: DependencyRef[];
+  architectures?: DependencyRef[];
   modelVersion?: string;
   libVersion?: string;
 }
@@ -68,13 +73,25 @@ export class ManifestParser
   }
 
   // Map the legacy fields onto the current schema in place, then drop them. Current
-  // fields already present win, so a half-migrated manifest keeps its plural bindings:
-  // `metaModel` → `metaModels[]`, and `modelVersion` / `libVersion` → `packageVersion`.
+  // fields already present win, so a half-migrated manifest keeps its current bindings:
+  // the type value is canonicalized (`meta-model` → `ontology`, `architecture` →
+  // `application`), the legacy plural keys `metaModels` / `architectures` and the singular
+  // `metaModel` become `ontologies` / `applications`, and `modelVersion` / `libVersion`
+  // become `packageVersion`.
   private static Normalize(raw: ProjectManifest & LegacyManifestFields): ProjectManifest
   {
-    if ((raw.metaModels === undefined || raw.metaModels.length === 0) && raw.metaModel !== undefined)
+    raw.type = ProjectVocabulary.CanonicalValue(raw.type) as ProjectType;
+    if ((raw.ontologies === undefined || raw.ontologies.length === 0) && raw.metaModels !== undefined && raw.metaModels.length > 0)
     {
-      raw.metaModels = [raw.metaModel];
+      raw.ontologies = raw.metaModels;
+    }
+    if ((raw.applications === undefined || raw.applications.length === 0) && raw.architectures !== undefined && raw.architectures.length > 0)
+    {
+      raw.applications = raw.architectures;
+    }
+    if ((raw.ontologies === undefined || raw.ontologies.length === 0) && raw.metaModel !== undefined)
+    {
+      raw.ontologies = [raw.metaModel];
     }
     const legacyVersion = raw.modelVersion ?? raw.libVersion;
     if (raw.packageVersion === undefined && legacyVersion !== undefined)
@@ -82,6 +99,8 @@ export class ManifestParser
       raw.packageVersion = legacyVersion;
     }
     delete raw.metaModel;
+    delete raw.metaModels;
+    delete raw.architectures;
     delete raw.modelVersion;
     delete raw.libVersion;
     return raw;

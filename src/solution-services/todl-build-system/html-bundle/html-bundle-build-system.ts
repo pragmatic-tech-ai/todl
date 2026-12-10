@@ -96,7 +96,7 @@ export class HtmlBundleBuildSystem implements IBuildSystem<TodlBuildContext, Pro
 
     public AppliesTo(manifest: ProjectManifest): boolean
     {
-        return manifest.type === ProjectType.Architecture;
+        return manifest.type === ProjectType.App;
     }
 
     public Flavors(): readonly BuildFlavor<TodlBuildContext>[]

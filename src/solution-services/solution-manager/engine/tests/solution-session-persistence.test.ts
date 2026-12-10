@@ -86,7 +86,7 @@ function bootRun(roots: Map<string, FakeStorage>): {
     const storage = new SharedStorage(roots);
     const factory = new FakeProjectFactory();
     const factories: IProjectFactoryRegistry = {
-        factoryFor: (type) => (type === 'architecture' ? factory : undefined),
+        factoryFor: (type) => (type === 'application' ? factory : undefined),
         All: () => [factory],
     };
     provider.registerInstance(EnvironmentKey, {

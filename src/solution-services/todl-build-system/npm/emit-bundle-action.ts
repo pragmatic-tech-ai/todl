@@ -24,7 +24,7 @@ export class EmitBundleAction implements IBuildAction<TodlBuildContext>
 {
     private static readonly ActionName = "emit-bundle";
     private static readonly BundleFileName = "bundle.json";
-    private static readonly MetaModelType = "meta-model";
+    private static readonly OntologyType = "ontology";
     private static readonly LibraryType = "library";
 
     public readonly Name = EmitBundleAction.ActionName;
@@ -40,7 +40,7 @@ export class EmitBundleAction implements IBuildAction<TodlBuildContext>
         if (pkg === undefined) return; // the compile gate did not produce a model
 
         const manifest = ctx.Manifest;
-        const metaModels = manifest.metaModels ?? [];
+        const ontologies = manifest.ontologies ?? [];
         const libraries = manifest.libraries ?? [];
 
         const classes: PublishedClass[] = pkg.classes.map((c) => ({ ...c }));
@@ -62,7 +62,7 @@ export class EmitBundleAction implements IBuildAction<TodlBuildContext>
         const bundle: PackageBundle = {
             type,
             id: pkg.id, version: pkg.version, name: pkg.name ?? pkg.id,
-            metaModels, libraries,
+            ontologies, libraries,
             classes, assets: scanned.assets, docs: scanned.docs, samples: scanned.samples,
             annotations: projectAnnotations(pkg.document, PACKAGE_NODE_ID),
         };
@@ -77,8 +77,8 @@ export class EmitBundleAction implements IBuildAction<TodlBuildContext>
     {
         switch (type)
         {
-            case ProjectType.MetaModel:
-                return EmitBundleAction.MetaModelType;
+            case ProjectType.Ontology:
+                return EmitBundleAction.OntologyType;
             case ProjectType.Library:
                 return EmitBundleAction.LibraryType;
             default:

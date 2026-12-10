@@ -42,9 +42,9 @@ export class RecursiveProjectReferencesResolver
         const visited = new Set<string>()
 
         const queue: PackageRef[] = []
-        for (const meta of bindings.metaModels ?? []) queue.push({ kind: PackageKind.MetaModel, ...meta })
+        for (const meta of bindings.ontologies ?? []) queue.push({ kind: PackageKind.Ontology, ...meta })
         for (const lib of bindings.libraries ?? []) queue.push({ kind: PackageKind.Library, ...lib })
-        for (const arch of bindings.architectures ?? []) queue.push({ kind: PackageKind.Architecture, ...arch })
+        for (const arch of bindings.applications ?? []) queue.push({ kind: PackageKind.App, ...arch })
 
         while (queue.length > 0)
         {
@@ -59,8 +59,8 @@ export class RecursiveProjectReferencesResolver
             if (pkg === undefined)
             {
                 const kind = ref.kind === PackageKind.Library ? 'library'
-                    : ref.kind === PackageKind.Architecture ? 'architecture'
-                    : 'meta-model'
+                    : ref.kind === PackageKind.App ? 'application'
+                    : 'ontology'
                 problems.push(`${kind} "${ref.id}@${ref.version}" is not published`)
                 continue
             }

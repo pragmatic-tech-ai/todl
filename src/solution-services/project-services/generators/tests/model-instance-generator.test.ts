@@ -32,7 +32,7 @@ class Fixture
 test("writes generated/data.ts exporting an initialized model", async () =>
 {
     const project = new FakeStorage();
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "test_waf_architectures", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "test_waf_architectures", version: 1 };
     const result = await new ModelInstanceGenerator().Generate(Fixture.ContextFor(manifest, project));
     assert.deepEqual(result.Written, [OUTPUT_FILE]);
     const out = await project.ReadText(OUTPUT_FILE);
@@ -43,7 +43,7 @@ test("writes generated/data.ts exporting an initialized model", async () =>
 test("uses manifest id (as DtoGenerator does) when present", async () =>
 {
     const project = new FakeStorage();
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "Ignored", id: "real_id", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "Ignored", id: "real_id", version: 1 };
     await new ModelInstanceGenerator().Generate(Fixture.ContextFor(manifest, project));
     assert.match(await project.ReadText(OUTPUT_FILE), /import \{ RealId \} from/);
 });
@@ -52,7 +52,7 @@ test("overwrites a stale data.ts", async () =>
 {
     const project = new FakeStorage();
     await project.WriteText(OUTPUT_FILE, "stale");
-    const manifest: ProjectManifest = { type: ProjectType.Architecture, name: "a_b", version: 1 };
+    const manifest: ProjectManifest = { type: ProjectType.App, name: "a_b", version: 1 };
     await new ModelInstanceGenerator().Generate(Fixture.ContextFor(manifest, project));
     assert.match(await project.ReadText(OUTPUT_FILE), /AB\.fromJSON/);
 });

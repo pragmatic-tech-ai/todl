@@ -7,16 +7,16 @@ import { SolutionMemberStatus } from '../solution-member-status.js'
 test('AddMember appends and marks dirty', () => {
     const s = new Solution('S', new FakeStorage())
     assert.equal(s.IsDirty, false)
-    const m = s.AddMember('./api', 'architecture')
+    const m = s.AddMember('./api', 'application')
     assert.equal(s.Members.Count, 1)
     assert.equal(m.Ref.path, './api')
-    assert.equal(m.Ref.type, 'architecture')
+    assert.equal(m.Ref.type, 'application')
     assert.equal(s.IsDirty, true)
 })
 
 test('RemoveMember drops it and marks dirty', () => {
     const s = new Solution('S', new FakeStorage())
-    const m = s.AddMember('./api', 'architecture')
+    const m = s.AddMember('./api', 'application')
     s.IsDirty = false
     s.RemoveMember(m)
     assert.equal(s.Members.Count, 0)
@@ -35,7 +35,7 @@ test('setting Name raises PropertyChanged and marks dirty', () => {
 
 test('a fresh member is Unopened; IsResolved tracks Status Resolved', () => {
     const s = new Solution('S', new FakeStorage())
-    const m = s.AddMember('./api', 'architecture')
+    const m = s.AddMember('./api', 'application')
     assert.equal(m.Status, SolutionMemberStatus.Unopened)
     assert.equal(m.IsResolved, false)
     m.Status = SolutionMemberStatus.Resolved

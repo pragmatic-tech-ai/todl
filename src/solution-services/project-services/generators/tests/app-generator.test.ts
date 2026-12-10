@@ -29,7 +29,7 @@ class Fixture
 {
     public static Manifest(id?: string): ProjectManifest
     {
-        return { type: ProjectType.Architecture, name: ModelName, version: 1, ...(id === undefined ? {} : { id }) };
+        return { type: ProjectType.App, name: ModelName, version: 1, ...(id === undefined ? {} : { id }) };
     }
 
     public static Context(project: FakeStorage, manifest: ProjectManifest): GeneratorContext

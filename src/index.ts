@@ -360,8 +360,8 @@ export {
     TODL_BASE_SCAFFOLD,
     type ScaffoldFile,
 } from './solution-services/project-services/core/todl-project-factory.js';
-export { ArchitectureProjectFactory } from './solution-services/project-services/architecture-project/architecture-project-factory.js';
-export { MetaModelProjectFactory } from './solution-services/project-services/meta-model-project/meta-model-project-factory.js';
+export { AppProjectFactory } from './solution-services/project-services/app-project/app-project-factory.js';
+export { OntologyProjectFactory } from './solution-services/project-services/ontology-project/ontology-project-factory.js';
 export { LibraryProjectFactory } from './solution-services/project-services/library-project/library-project-factory.js';
 export {
     isBaseProducing,

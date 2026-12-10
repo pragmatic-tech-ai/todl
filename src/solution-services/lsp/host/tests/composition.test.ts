@@ -63,13 +63,13 @@ class CompositionWorld
         provider.registerInstance(SolutionManagerService.Key, this.Manager);
 
         this.A = new Solution(CompositionWorld.SolutionAName);
-        this.A.AddMember(CompositionWorld.MetaId, ProjectType.MetaModel).Storage = CompositionWorld.Storage("mm", "meta.todl", CompositionWorld.MetaSource,
-            { type: ProjectType.MetaModel, name: CompositionWorld.MetaId, version: 1, id: CompositionWorld.MetaId, packageVersion: CompositionWorld.Version });
+        this.A.AddMember(CompositionWorld.MetaId, ProjectType.Ontology).Storage = CompositionWorld.Storage("mm", "meta.todl", CompositionWorld.MetaSource,
+            { type: ProjectType.Ontology, name: CompositionWorld.MetaId, version: 1, id: CompositionWorld.MetaId, packageVersion: CompositionWorld.Version });
         this.B = new Solution(CompositionWorld.SolutionBName);
         this.B.AddMember(CompositionWorld.LibId, ProjectType.Library).Storage = CompositionWorld.Storage("lib", "lib.todl", CompositionWorld.LibSource,
             {
                 type: ProjectType.Library, name: CompositionWorld.LibId, version: 1, id: CompositionWorld.LibId, packageVersion: CompositionWorld.Version,
-                metaModels: [{ id: CompositionWorld.MetaId, version: CompositionWorld.Version }],
+                ontologies: [{ id: CompositionWorld.MetaId, version: CompositionWorld.Version }],
             });
         this.Resolver = new SolutionBaseResolver(provider);
         provider.registerInstance(SolutionBaseResolver.Key, this.Resolver);
@@ -100,16 +100,16 @@ class CompositionWorld
     public ThreeMemberSolution(): Solution
     {
         const solution = new Solution(CompositionWorld.SolutionCName);
-        solution.AddMember(CompositionWorld.MetaId, ProjectType.MetaModel).Storage = CompositionWorld.Storage("mm3", "meta.todl", CompositionWorld.MetaSource,
-            { type: ProjectType.MetaModel, name: CompositionWorld.MetaId, version: 1, id: CompositionWorld.MetaId, packageVersion: CompositionWorld.Version });
+        solution.AddMember(CompositionWorld.MetaId, ProjectType.Ontology).Storage = CompositionWorld.Storage("mm3", "meta.todl", CompositionWorld.MetaSource,
+            { type: ProjectType.Ontology, name: CompositionWorld.MetaId, version: 1, id: CompositionWorld.MetaId, packageVersion: CompositionWorld.Version });
         solution.AddMember(CompositionWorld.LibId, ProjectType.Library).Storage = CompositionWorld.Storage("lib3", "lib.todl", CompositionWorld.LibSource,
             {
                 type: ProjectType.Library, name: CompositionWorld.LibId, version: 1, id: CompositionWorld.LibId, packageVersion: CompositionWorld.Version,
-                metaModels: [{ id: CompositionWorld.MetaId, version: CompositionWorld.Version }],
+                ontologies: [{ id: CompositionWorld.MetaId, version: CompositionWorld.Version }],
             });
-        solution.AddMember(CompositionWorld.ArchName, ProjectType.Architecture).Storage = CompositionWorld.Storage("arch3", "a.todl", CompositionWorld.ArchSource,
+        solution.AddMember(CompositionWorld.ArchName, ProjectType.App).Storage = CompositionWorld.Storage("arch3", "a.todl", CompositionWorld.ArchSource,
             {
-                type: ProjectType.Architecture, name: CompositionWorld.ArchName, version: 1,
+                type: ProjectType.App, name: CompositionWorld.ArchName, version: 1,
                 libraries: [{ id: CompositionWorld.LibId, version: CompositionWorld.Version }],
             });
         return solution;
@@ -139,7 +139,7 @@ test("composed provider: a cross-solution producer is visible to WorkspaceProduc
 {
     const world = new CompositionWorld();
     world.Manager.SetComposedMemberSet(new UnionSet([world.A, world.B]));
-    const metas = await world.Resolver.WorkspaceProducers(ProjectType.MetaModel);
+    const metas = await world.Resolver.WorkspaceProducers(ProjectType.Ontology);
     assert.deepEqual(metas.map(r => r.id), [CompositionWorld.MetaIdValue]);
     const libs = await world.Resolver.WorkspaceProducers(ProjectType.Library);
     assert.deepEqual(libs.map(r => r.id), [CompositionWorld.LibIdValue]);

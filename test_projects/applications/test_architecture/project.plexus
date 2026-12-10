@@ -1,0 +1,23 @@
+{
+  "type": "application",
+  "name": "todl-test-arch",
+  "version": 1,
+  "id": "todl-test-arch",
+  "packageVersion": "0.1.0",
+  "ontologies": [
+    {
+      "id": "todl-test-tech-architecture",
+      "version": "0.1.0"
+    }
+  ],
+  "libraries": [
+    {
+      "id": "todl-test-microsoft",
+      "version": "0.1.0"
+    },
+    {
+      "id": "todl-test-aws",
+      "version": "0.1.0"
+    }
+  ]
+}

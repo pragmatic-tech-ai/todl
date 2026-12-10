@@ -78,7 +78,7 @@ class Fixture
     constructor(producers: RefChoiceDTO[] = [], published: RefChoiceDTO[] = [], libraryPublished: RefChoiceDTO[] = [])
     {
         this.storage.Seed(PROJECT_MANIFEST_FILENAME, JSON.stringify({
-            type: 'library', name: 'p', version: 1, extra: 'keep', metaModels: [{ id: 'mm', version: '1.0.0' }], libraries: [{ id: 'lb', version: '1.0.0' }],
+            type: 'library', name: 'p', version: 1, extra: 'keep', ontologies: [{ id: 'mm', version: '1.0.0' }], libraries: [{ id: 'lb', version: '1.0.0' }],
         }))
         this.resolver = new FakeResolver(producers, this.log, this.storage)
         this.editor = new ReferenceEditor(this.resolver as never, this.storage, new FakeCatalog(published, libraryPublished), this.events)
@@ -89,7 +89,7 @@ test('ReadManifest returns plain DTOs', async () =>
 {
     const f = new Fixture()
     const m = await f.editor.ReadManifest()
-    assert.deepEqual(m.metaModels, [{ id: 'mm', version: '1.0.0' }])
+    assert.deepEqual(m.ontologies, [{ id: 'mm', version: '1.0.0' }])
     assert.deepEqual(m.libraries, [{ id: 'lb', version: '1.0.0' }])
 })
 
@@ -99,7 +99,7 @@ test('WriteReferences persists, preserves fields, invalidates and raises Referen
     await f.editor.WriteReferences({ libraries: [{ id: 'lib', version: '2.0.0' }] })
     const raw = JSON.parse(await f.storage.ReadText(PROJECT_MANIFEST_FILENAME))
     assert.deepEqual(raw.libraries, [{ id: 'lib', version: '2.0.0' }])
-    assert.deepEqual(raw.metaModels, [{ id: 'mm', version: '1.0.0' }])
+    assert.deepEqual(raw.ontologies, [{ id: 'mm', version: '1.0.0' }])
     assert.equal(raw.extra, 'keep')
     assert.deepEqual(f.resolver.invalidated, ['proj-id'])
     assert.equal(f.events.events.length, 1)
@@ -108,12 +108,12 @@ test('WriteReferences persists, preserves fields, invalidates and raises Referen
     assert.equal(JSON.parse(f.resolver.manifestAtInvalidate ?? '{}').libraries[0].id, 'lib')
 })
 
-test('WriteReferences with metaModels only leaves libraries untouched', async () =>
+test('WriteReferences with ontologies only leaves libraries untouched', async () =>
 {
     const f = new Fixture()
-    await f.editor.WriteReferences({ metaModels: [{ id: 'mm2', version: '3.0.0' }] })
+    await f.editor.WriteReferences({ ontologies: [{ id: 'mm2', version: '3.0.0' }] })
     const raw = JSON.parse(await f.storage.ReadText(PROJECT_MANIFEST_FILENAME))
-    assert.deepEqual(raw.metaModels, [{ id: 'mm2', version: '3.0.0' }])
+    assert.deepEqual(raw.ontologies, [{ id: 'mm2', version: '3.0.0' }])
     assert.deepEqual(raw.libraries, [{ id: 'lb', version: '1.0.0' }])
 })
 
@@ -128,20 +128,20 @@ test('Classify and AvailableReferencesFor use the library catalog for ProjectTyp
 test('Classify distinguishes live, published and unresolved', async () =>
 {
     const f = new Fixture([{ id: 'live', version: '1.0.0' }], [{ id: 'pub', version: '1.0.0' }])
-    assert.equal(await f.editor.Classify(ProjectType.MetaModel, { id: 'live', version: '9.9.9' }), ReferenceResolutionKind.LiveWorkspace)
-    assert.equal(await f.editor.Classify(ProjectType.MetaModel, { id: 'pub', version: '1.0.0' }), ReferenceResolutionKind.Published)
-    assert.equal(await f.editor.Classify(ProjectType.MetaModel, { id: 'pub', version: '2.0.0' }), ReferenceResolutionKind.Unresolved)
+    assert.equal(await f.editor.Classify(ProjectType.Ontology, { id: 'live', version: '9.9.9' }), ReferenceResolutionKind.LiveWorkspace)
+    assert.equal(await f.editor.Classify(ProjectType.Ontology, { id: 'pub', version: '1.0.0' }), ReferenceResolutionKind.Published)
+    assert.equal(await f.editor.Classify(ProjectType.Ontology, { id: 'pub', version: '2.0.0' }), ReferenceResolutionKind.Unresolved)
 })
 
 test('AvailableReferencesFor excludes declared ids and dedupes', async () =>
 {
     const f = new Fixture([{ id: 'a', version: '1.0.0' }], [{ id: 'a', version: '1.0.0' }, { id: 'mm', version: '2.0.0' }, { id: 'b', version: '1.0.0' }])
-    const out = await f.editor.AvailableReferencesFor(ProjectType.MetaModel)
+    const out = await f.editor.AvailableReferencesFor(ProjectType.Ontology)
     assert.deepEqual(out, [{ id: 'a', version: '1.0.0' }, { id: 'b', version: '1.0.0' }])
 })
 
 test('AvailableVersionsFor sorts descending, release before prerelease', async () =>
 {
     const f = new Fixture([{ id: 'x', version: '1.10.0' }], [{ id: 'x', version: '1.2.0' }, { id: 'x', version: '2.0.0-rc.1' }, { id: 'x', version: '2.0.0' }])
-    assert.deepEqual(await f.editor.AvailableVersionsFor(ProjectType.MetaModel, 'x'), ['2.0.0', '2.0.0-rc.1', '1.10.0', '1.2.0'])
+    assert.deepEqual(await f.editor.AvailableVersionsFor(ProjectType.Ontology, 'x'), ['2.0.0', '2.0.0-rc.1', '1.10.0', '1.2.0'])
 })

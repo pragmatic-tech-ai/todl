@@ -121,15 +121,15 @@ class BaseWorld
 
     constructor()
     {
-        const producerManifest: ProjectManifest = { type: ProjectType.MetaModel, name: BaseWorld.ProducerId, version: 1, id: BaseWorld.ProducerId, packageVersion: BaseWorld.ProducerVersion };
+        const producerManifest: ProjectManifest = { type: ProjectType.Ontology, name: BaseWorld.ProducerId, version: 1, id: BaseWorld.ProducerId, packageVersion: BaseWorld.ProducerVersion };
         const consumerManifest: ProjectManifest = {
             type: ProjectType.Library, name: BaseWorld.ConsumerId, version: 1, id: BaseWorld.ConsumerId, packageVersion: BaseWorld.ProducerVersion,
-            metaModels: [{ id: BaseWorld.ProducerId, version: BaseWorld.ProducerVersion }],
+            ontologies: [{ id: BaseWorld.ProducerId, version: BaseWorld.ProducerVersion }],
         };
         this.Producer = BaseWorld.Storage(BaseWorld.ProducerId, producerManifest, "namespace acme { concept Widget { } }");
         this.Consumer = BaseWorld.Storage(BaseWorld.ConsumerId, consumerManifest, "namespace lib { concept Gadget : acme.Widget { } }");
         const solution = new Solution("S");
-        solution.AddMember(BaseWorld.ProducerId, "meta-model").Storage = this.Producer;
+        solution.AddMember(BaseWorld.ProducerId, "ontology").Storage = this.Producer;
         solution.AddMember(BaseWorld.ConsumerId, "library").Storage = this.Consumer;
         const provider = new ServiceProvider();
         provider.registerInstance(SolutionManagerService.Key, ComposedDouble.For(solution));
@@ -174,7 +174,7 @@ test("ProducedIdOf returns the producer's id and WorkspaceProducers lists it", a
 {
     const world = new BaseWorld();
     assert.equal(await world.Service.ProducedIdOf(world.Producer), BaseWorld.ProducerId);
-    assert.deepEqual(await world.Service.WorkspaceProducers(ProjectType.MetaModel), [{ id: BaseWorld.ProducerId, version: BaseWorld.ProducerVersion }]);
+    assert.deepEqual(await world.Service.WorkspaceProducers(ProjectType.Ontology), [{ id: BaseWorld.ProducerId, version: BaseWorld.ProducerVersion }]);
     assert.deepEqual([...(await world.Service.ReferencedPublishedRefs(world.Consumer))], [`${BaseWorld.ProducerId}@${BaseWorld.ProducerVersion}`]);
 });
 
@@ -200,7 +200,7 @@ test("StaleMembers raises PropertyChanged on producer edit and holds the depende
 
     await world.Events.Raise({
         Kind: ProjectEventKind.ReferencesChanged,
-        ProjectType: ProjectType.MetaModel,
+        ProjectType: ProjectType.Ontology,
         Project: world.Producer,
         Manifest: JSON.parse(await world.Producer.ReadText(PROJECT_MANIFEST_FILENAME)) as ProjectManifest,
     });
