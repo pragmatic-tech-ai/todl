@@ -9,14 +9,14 @@ import { META_MODEL_CLAUDE_ROOT, META_MODEL_GUIDE, META_MODEL_NEW_CONCEPT } from
 // lives in ProducerProjectFactory; this subclass declares only the user-facing identity
 // (type, title, scaffold) and the presentation dictionary. A meta-model needs no bases of
 // its own, but may reference other meta-models/libraries like any producer.
-export class MetaModelProjectFactory extends ProducerProjectFactory
+export class OntologyProjectFactory extends ProducerProjectFactory
 {
-    public static readonly Key = new ServiceKey<MetaModelProjectFactory>('MetaModelProjectFactory')
+    public static readonly Key = new ServiceKey<OntologyProjectFactory>('OntologyProjectFactory')
     public static readonly ProjectType = 'ontology'
 
-    public readonly typeId = MetaModelProjectFactory.ProjectType
-    public readonly title = 'Meta-model Project'
-    public readonly description = 'Author and validate TODL meta-model definitions.'
+    public readonly typeId = OntologyProjectFactory.ProjectType
+    public readonly title = 'Ontology'
+    public readonly description = 'Author and validate TODL ontology definitions.'
 
     public readonly formats: readonly ProjectFileFormat[] = [
         { extension: '.todl', kind: ProjectNodeKind.Todl, displayName: 'TODL Definition' },

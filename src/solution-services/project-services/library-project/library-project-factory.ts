@@ -8,7 +8,7 @@ import { LIBRARY_CLAUDE_ROOT } from '../core/scaffold.generated.js'
 // The 'library' project type. Internally identical to a meta-model — all producer logic
 // lives in ProducerProjectFactory; this subclass declares only the user-facing identity
 // (type, title, scaffold) and the presentation dictionary. A library is authored against
-// at least one meta-model (requiresMetaModel), but that is only a publish-time gate;
+// at least one meta-model (requiresOntology), but that is only a publish-time gate;
 // resolution treats every base reference uniformly.
 export class LibraryProjectFactory extends ProducerProjectFactory
 {
@@ -17,9 +17,9 @@ export class LibraryProjectFactory extends ProducerProjectFactory
 
     public readonly typeId = LibraryProjectFactory.ProjectType
     public readonly title = 'Library Project'
-    public readonly description = 'Author a technology library (taxonomy) against a meta-model.'
+    public readonly description = 'Author a technology library (taxonomy) against an ontology.'
 
-    public override readonly requiresMetaModel = true
+    public override readonly requiresOntology = true
 
     public readonly formats: readonly ProjectFileFormat[] = [
         { extension: '.todl', kind: ProjectNodeKind.Todl, displayName: 'TODL Definition' },

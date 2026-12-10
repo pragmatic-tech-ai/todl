@@ -6,7 +6,7 @@ import { ServiceProvider, type IStorage } from '@pragmatic-tech-ai/todl-runtime'
 import { NodeFsStorage } from '@pragmatic-tech-ai/todl-runtime/node'
 import { Solution } from '../solution.js'
 import { parseManifest } from '../../../package-manager/manifest.js'
-import { MetaModelProjectFactory } from '../../../project-services/meta-model-project/meta-model-project-factory.js'
+import { OntologyProjectFactory } from '../../../project-services/ontology-project/ontology-project-factory.js'
 import { LibraryProjectFactory } from '../../../project-services/library-project/library-project-factory.js'
 import { type Project, type ProjectNode } from '../../../project-services/core/project.js'
 import { type IProjectFactory } from '../../../project-services/core/project-factory.js'
@@ -50,7 +50,7 @@ function hasTodlSource(root: ProjectNode): boolean
 
 test('loads the meta-model and library projects from test_projects', async () =>
 {
-    const metaFactory = new MetaModelProjectFactory(new ServiceProvider())
+    const metaFactory = new OntologyProjectFactory(new ServiceProvider())
     const libraryFactory = new LibraryProjectFactory(new ServiceProvider())
 
     const metaModel = await metaFactory.openProject(projectStorage(META_MODEL))
@@ -68,7 +68,7 @@ test('loads the meta-model and library projects from test_projects', async () =>
 
 test('loads the meta-model into a solution as a member', async () =>
 {
-    const metaFactory = new MetaModelProjectFactory(new ServiceProvider())
+    const metaFactory = new OntologyProjectFactory(new ServiceProvider())
     const metaStorage = projectStorage(META_MODEL)
 
     const solution = new Solution('Test Solution')
@@ -86,7 +86,7 @@ test('loads the meta-model into a solution as a member', async () =>
 
 test('loads the meta-model and its libraries into a solution', async () =>
 {
-    const metaFactory = new MetaModelProjectFactory(new ServiceProvider())
+    const metaFactory = new OntologyProjectFactory(new ServiceProvider())
     const libraryFactory = new LibraryProjectFactory(new ServiceProvider())
 
     const metaStorage = projectStorage(META_MODEL)

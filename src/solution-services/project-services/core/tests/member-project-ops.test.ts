@@ -16,7 +16,7 @@ import { ComposedDouble } from "../../../solution-manager/engine/tests/composed-
 class VersionedFactory extends FakeProjectFactory
 {
     public override readonly formats: readonly ProjectFileFormat[] = [{ extension: '.todl', kind: 'todl', displayName: 'TODL' }]
-    public readonly requiresMetaModel = true
+    public readonly requiresOntology = true
     public version = '1.2.3'
     public scaffoldCalls = 0
     public async getVersion(_s: IStorage): Promise<string> { return this.version }

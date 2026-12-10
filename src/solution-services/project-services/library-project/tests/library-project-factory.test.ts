@@ -25,7 +25,7 @@ function factory(provider: ServiceProvider = new ServiceProvider()): LibraryProj
 test('declares the library type, meta-model need, and .todl format', () => {
     const f = factory()
     assert.equal(LibraryProjectFactory.ProjectType, 'library')
-    assert.equal(f.requiresMetaModel, true)
+    assert.equal(f.requiresOntology, true)
     assert.equal(f.formats[0]!.kind, ProjectNodeKind.Todl)
     assert.equal(f.typeId, 'library')
 })

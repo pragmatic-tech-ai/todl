@@ -30,7 +30,7 @@ import { AppViewModelGenerator } from '../generators/app-view-model-generator.js
 // .diagram + .todl formats, the bound-manifest shape, and its own CLAUDE.md scaffold
 // contribution. The `.todl` / `.diagram` FILE formats are edited by their document
 // factories (resolved by extension) — editors own files, this factory owns the project.
-interface ArchitectureManifest extends ProjectManifestEnvelope
+interface AppManifest extends ProjectManifestEnvelope
 {
     id?: string                                             // publishable package id (slug of name)
     packageVersion?: string                                 // published version of this architecture package
@@ -40,17 +40,17 @@ interface ArchitectureManifest extends ProjectManifestEnvelope
     diagrams?: { [path: string]: { viewpoints: string[] } }   // per-diagram viewpoint selection
 }
 
-export class ArchitectureProjectFactory extends TodlProjectFactory implements IVersionedProjectFactory
+export class AppProjectFactory extends TodlProjectFactory implements IVersionedProjectFactory
 {
-    public static readonly Key = new ServiceKey<ArchitectureProjectFactory>('ArchitectureProjectFactory')
+    public static readonly Key = new ServiceKey<AppProjectFactory>('AppProjectFactory')
     public static readonly ProjectType = 'application'
     private static readonly DefaultPackageVersion = '0.1.0'
 
-    public readonly typeId = ArchitectureProjectFactory.ProjectType
-    public readonly title = 'Architecture Project'
+    public readonly typeId = AppProjectFactory.ProjectType
+    public readonly title = 'Workspace'
     public readonly description = ''
 
-    public readonly requiresMetaModel = true
+    public readonly requiresOntology = true
     public readonly offersLibraries = true
 
     public readonly formats: readonly ProjectFileFormat[] = [
@@ -65,10 +65,10 @@ export class ArchitectureProjectFactory extends TodlProjectFactory implements IV
 
     protected buildManifest(name: string, bindings?: ProjectBaseModelBindings): ProjectManifestEnvelope
     {
-        const manifest: ArchitectureManifest = {
-            type: ArchitectureProjectFactory.ProjectType, name, version: 1,
-            id: ArchitectureProjectFactory.slugify(name),
-            packageVersion: ArchitectureProjectFactory.DefaultPackageVersion,
+        const manifest: AppManifest = {
+            type: AppProjectFactory.ProjectType, name, version: 1,
+            id: AppProjectFactory.slugify(name),
+            packageVersion: AppProjectFactory.DefaultPackageVersion,
             ...(bindings?.ontologies !== undefined && bindings.ontologies.length > 0
                 ? { ontologies: bindings.ontologies } : {}),
             ...(bindings?.libraries !== undefined && bindings.libraries.length > 0
@@ -88,20 +88,20 @@ export class ArchitectureProjectFactory extends TodlProjectFactory implements IV
     // published app's version, which the server keeps immutable). A manifest without one reads as the default.
     public async getVersion(storage: IStorage): Promise<string>
     {
-        return (await ArchitectureProjectFactory.ReadManifest(storage)).packageVersion ?? ArchitectureProjectFactory.DefaultPackageVersion
+        return (await AppProjectFactory.ReadManifest(storage)).packageVersion ?? AppProjectFactory.DefaultPackageVersion
     }
 
     // Writes packageVersion back, every other manifest field as it was.
     public async setVersion(storage: IStorage, version: string): Promise<void>
     {
-        const manifest = await ArchitectureProjectFactory.ReadManifest(storage)
+        const manifest = await AppProjectFactory.ReadManifest(storage)
         manifest.packageVersion = version
         await storage.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify(manifest, null, 2))
     }
 
-    private static async ReadManifest(storage: IStorage): Promise<ArchitectureManifest>
+    private static async ReadManifest(storage: IStorage): Promise<AppManifest>
     {
-        return JSON.parse(await storage.ReadText(PROJECT_MANIFEST_FILENAME)) as ArchitectureManifest
+        return JSON.parse(await storage.ReadText(PROJECT_MANIFEST_FILENAME)) as AppManifest
     }
 
     // The architecture project's own scaffold (its CLAUDE.md); the shared TODL manual

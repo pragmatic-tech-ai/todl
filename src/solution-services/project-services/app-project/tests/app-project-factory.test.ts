@@ -7,8 +7,8 @@ import { ServiceProvider } from '@pragmatic-tech-ai/todl-runtime'
 import { NodeFsStorage } from '@pragmatic-tech-ai/todl-runtime/node'
 import { ProjectNodeKind } from '../../core/project.js'
 import { isVersioned, providesGenerators } from '../../core/project-factory.js'
-import { ArchitectureProjectFactory } from '../architecture-project-factory.js'
-import { MetaModelProjectFactory } from '../../meta-model-project/meta-model-project-factory.js'
+import { AppProjectFactory } from '../app-project-factory.js'
+import { OntologyProjectFactory } from '../../ontology-project/ontology-project-factory.js'
 
 async function tempStorage(t: TestContext): Promise<NodeFsStorage>
 {
@@ -17,15 +17,15 @@ async function tempStorage(t: TestContext): Promise<NodeFsStorage>
     return new NodeFsStorage(dir)
 }
 
-function factory(): ArchitectureProjectFactory
+function factory(): AppProjectFactory
 {
-    return new ArchitectureProjectFactory(new ServiceProvider())
+    return new AppProjectFactory(new ServiceProvider())
 }
 
 test('declares the architecture type, base needs, and .board/.todl formats (legacy .diagram still maps to Board)', () => {
     const f = factory()
-    assert.equal(ArchitectureProjectFactory.ProjectType, 'application')
-    assert.equal(f.requiresMetaModel, true)
+    assert.equal(AppProjectFactory.ProjectType, 'application')
+    assert.equal(f.requiresOntology, true)
     assert.equal(f.offersLibraries, true)
     const kinds = new Map(f.formats.map((fmt) => [fmt.extension, fmt.kind]))
     assert.equal(kinds.get('.board'), ProjectNodeKind.Board)
@@ -113,6 +113,6 @@ test('declares its content generators: DTO, data, app view-model, app UI', () =>
 })
 
 test('a factory with no Generators() does not satisfy providesGenerators', () => {
-    const metaModelFactory = new MetaModelProjectFactory(new ServiceProvider())
+    const metaModelFactory = new OntologyProjectFactory(new ServiceProvider())
     assert.equal(providesGenerators(metaModelFactory), false)
 })

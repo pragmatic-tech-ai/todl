@@ -72,7 +72,7 @@ export class MemberProjectOps
 
     public CanRefreshBases(member: SolutionMember): boolean
     {
-        return this.factoryOf(member)?.requiresMetaModel === true
+        return this.factoryOf(member)?.requiresOntology === true
     }
 
     public SupportsScaffold(member: SolutionMember): boolean

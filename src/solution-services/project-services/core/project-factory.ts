@@ -56,7 +56,7 @@ export interface IProjectFactory
 
     // True when creating this project type needs a meta-model base chosen up front
     // (the New-Project dialog shows a meta-model picker). Absent ⇒ false.
-    readonly requiresMetaModel?: boolean
+    readonly requiresOntology?: boolean
 
     // True when this project type binds a set of libraries chosen up front (the
     // New-Project dialog shows a libraries multi-select). Absent ⇒ false.

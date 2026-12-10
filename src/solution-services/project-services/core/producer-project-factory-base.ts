@@ -42,7 +42,7 @@ export abstract class ProducerProjectFactory extends TodlProjectFactory
 
     // Whether this producer must be authored against at least one meta-model (a library
     // does; a meta-model does not). Only gates publish; resolution is uniform either way.
-    public readonly requiresMetaModel: boolean = false
+    public readonly requiresOntology: boolean = false
 
     protected buildManifest(name: string, bindings?: ProjectBaseModelBindings): ProjectManifestEnvelope
     {

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { ServiceProvider } from '@pragmatic-tech-ai/todl-runtime'
 import { NodeFsStorage } from '@pragmatic-tech-ai/todl-runtime/node'
 import { ProjectNodeKind } from '../../core/project.js'
-import { MetaModelProjectFactory } from '../meta-model-project-factory.js'
+import { OntologyProjectFactory } from '../ontology-project-factory.js'
 
 const META = 'namespace acme { concept Widget { } }'
 
@@ -17,14 +17,14 @@ async function tempDir(t: TestContext): Promise<NodeFsStorage>
     return new NodeFsStorage(dir)
 }
 
-function factory(provider: ServiceProvider = new ServiceProvider()): MetaModelProjectFactory
+function factory(provider: ServiceProvider = new ServiceProvider()): OntologyProjectFactory
 {
-    return new MetaModelProjectFactory(provider)
+    return new OntologyProjectFactory(provider)
 }
 
 test('declares the meta-model type and .todl format', () => {
     const f = factory()
-    assert.equal(MetaModelProjectFactory.ProjectType, 'ontology')
+    assert.equal(OntologyProjectFactory.ProjectType, 'ontology')
     assert.equal(f.formats[0]!.extension, '.todl')
     assert.equal(f.formats[0]!.kind, ProjectNodeKind.Todl)
     assert.equal(f.typeId, 'ontology')

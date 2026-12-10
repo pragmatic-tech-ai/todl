@@ -6,8 +6,8 @@ import { Severity } from "../../../build-system-core/diagnostic-sink.js";
 import { DiagnosticSink } from "../../../build-system-core/diagnostic-sink.js";
 import { ProjectEventsKey, ProjectEventKind } from "../../generators/project-events.js";
 import { ProjectSystemComposer } from "../../composition/project-system-composer.js";
-import { ArchitectureProjectFactory } from "../architecture-project-factory.js";
-import { ArchitectureProjectMigration } from "../architecture-project-migration.js";
+import { AppProjectFactory } from "../app-project-factory.js";
+import { AppProjectMigration } from "../app-project-migration.js";
 
 const OldAppPath = "generated/app.mu";
 const NewAppPath = "src/app.mu";
@@ -39,20 +39,20 @@ class Fixture
     {
         await provider.getRequired(ProjectEventsKey).Raise({
             Kind: ProjectEventKind.Opened,
-            ProjectType: ArchitectureProjectFactory.ProjectType,
+            ProjectType: AppProjectFactory.ProjectType,
             Project: project,
             Manifest: Fixture.Manifest(),
         });
     }
 }
 
-describe("ArchitectureProjectMigration.Run", () =>
+describe("AppProjectMigration.Run", () =>
 {
     test("moves the old generated/app.mu to src/app.mu verbatim", async () =>
     {
         const project = await Fixture.OldLayout();
 
-        await new ArchitectureProjectMigration().Run(project);
+        await new AppProjectMigration().Run(project);
 
         assert.equal(await project.ReadText(NewAppPath), OldAppContent);
         assert.equal(await project.Exists(OldAppPath), false);
@@ -62,7 +62,7 @@ describe("ArchitectureProjectMigration.Run", () =>
     test("is idempotent: a second run changes nothing", async () =>
     {
         const project = await Fixture.OldLayout();
-        const migration = new ArchitectureProjectMigration();
+        const migration = new AppProjectMigration();
 
         await migration.Run(project);
         await migration.Run(project);
@@ -77,7 +77,7 @@ describe("ArchitectureProjectMigration.Run", () =>
         await project.WriteText(NewAppPath, NewAppContent);
         const diagnostics = new DiagnosticSink();
 
-        await new ArchitectureProjectMigration(diagnostics).Run(project);
+        await new AppProjectMigration(diagnostics).Run(project);
 
         assert.equal(await project.ReadText(NewAppPath), NewAppContent);
         assert.equal(await project.ReadText(OldAppPath), OldAppContent);
@@ -90,7 +90,7 @@ describe("ArchitectureProjectMigration.Run", () =>
         const project = new FakeStorage();
         await project.WriteText(NewAppPath, NewAppContent);
 
-        await new ArchitectureProjectMigration().Run(project);
+        await new AppProjectMigration().Run(project);
 
         assert.equal(await project.ReadText(NewAppPath), NewAppContent);
         assert.equal(await project.Exists(OldAppPath), false);
