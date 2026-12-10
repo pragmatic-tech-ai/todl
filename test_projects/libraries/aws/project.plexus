@@ -4,7 +4,7 @@
   "version": 1,
   "id": "todl-test-aws",
   "packageVersion": "0.1.0",
-  "metaModels": [
+  "ontologies": [
     {
       "id": "todl-test-tech-architecture",
       "version": "0.1.0"

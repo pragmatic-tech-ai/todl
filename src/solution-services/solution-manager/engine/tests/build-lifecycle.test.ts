@@ -39,7 +39,7 @@ import type { IPresentationBaker, BakeOptions, BakeResult } from "../../../proje
 // is a filesystem copy), the way the factory/integration tests do.
 
 const TEST_PROJECTS = join(dirname(fileURLToPath(import.meta.url)), "../../../../../test_projects");
-const META_MODEL = "meta-models/tech-architecture";
+const META_MODEL = "ontologies/tech-architecture";
 const MICROSOFT = "libraries/microsoft";
 const AWS = "libraries/aws";
 const MU_VIEW_PATH = "views/app.mu";

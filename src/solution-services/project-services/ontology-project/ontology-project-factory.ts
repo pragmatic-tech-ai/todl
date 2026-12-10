@@ -8,7 +8,7 @@ import { ONTOLOGY_CLAUDE_ROOT, ONTOLOGY_GUIDE, ONTOLOGY_NEW_CONCEPT } from '../c
 // The 'meta-model' project type. Internally identical to a library — all producer logic
 // lives in ProducerProjectFactory; this subclass declares only the user-facing identity
 // (type, title, scaffold) and the presentation dictionary. A meta-model needs no bases of
-// its own, but may reference other meta-models/libraries like any producer.
+// its own, but may reference other ontologies/libraries like any producer.
 export class OntologyProjectFactory extends ProducerProjectFactory
 {
     public static readonly Key = new ServiceKey<OntologyProjectFactory>('OntologyProjectFactory')

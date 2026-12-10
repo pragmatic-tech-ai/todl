@@ -214,7 +214,7 @@ describe("SolutionBuildManager", () =>
 {
     test("builds a solution in dependency order; a library resolves its meta-model from the fresh build output", async (t) =>
     {
-        const meta = fsProject("meta-models/tech-architecture");
+        const meta = fsProject("ontologies/tech-architecture");
         const lib = fsProject("libraries/microsoft");
         const registry = new BuildSystemRegistry();
         registry.Register(new NpmPackageBuildSystem(new FakePresentationBaker()));

@@ -170,10 +170,10 @@ describe("EmitBundledHostAction", () =>
 // that is expected.
 const FixtureHere = dirname(fileURLToPath(import.meta.url));
 const FixtureRoot = join(FixtureHere, "../../../../../test_projects");
-const MetaModelFixture = "meta-models/tech-architecture";
+const MetaModelFixture = "ontologies/tech-architecture";
 const MicrosoftLibraryFixture = "libraries/microsoft";
 const AwsLibraryFixture = "libraries/aws";
-const ArchitectureFixture = "architectures/test_architecture";
+const ArchitectureFixture = "applications/test_architecture";
 
 // The paths/generator ids html-bundle now REQUIRES (Task 11) instead of creating —
 // mirrors HtmlBundleBuildSystem.RequiredContent, so a fail-fast diagnostic's message is

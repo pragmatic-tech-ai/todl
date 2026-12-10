@@ -43,11 +43,11 @@ async function backendsWith(id: string, version: string, doc: TodlDocument): Pro
   return new StoragePackageStore(store);
 }
 
-const metaDoc = toJSON(check(sources("meta-models/tech-architecture")).model);
+const metaDoc = toJSON(check(sources("ontologies/tech-architecture")).model);
 
 test("compiles a meta-model into the npm package layout", async () => {
   const sink = new MemorySink();
-  const project: Project = { directory: "/x", manifest: manifest("meta-models/tech-architecture"), sources: sources("meta-models/tech-architecture"), resources: [] };
+  const project: Project = { directory: "/x", manifest: manifest("ontologies/tech-architecture"), sources: sources("ontologies/tech-architecture"), resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(project), createSink: () => sink });
 
   const result = await compiler.compile("/x");
@@ -83,8 +83,8 @@ test("packs non-.todl resources verbatim under resources/", async () => {
   const enc = new TextEncoder();
   const project: Project = {
     directory: "/x",
-    manifest: manifest("meta-models/tech-architecture"),
-    sources: sources("meta-models/tech-architecture"),
+    manifest: manifest("ontologies/tech-architecture"),
+    sources: sources("ontologies/tech-architecture"),
     resources: [
       { path: "theme.mu", bytes: enc.encode("resources T {}") },
       { path: "img/logo.svg", bytes: enc.encode("<svg/>") },
@@ -101,7 +101,7 @@ test("packs non-.todl resources verbatim under resources/", async () => {
 
 test("a failing compile writes nothing and returns errors", async () => {
   const sink = new MemorySink();
-  const bad: Project = { directory: "/x", manifest: manifest("meta-models/tech-architecture"), sources: [{ uri: "bad.todl", text: "element Broken : DoesNotExist;\n" }], resources: [] };
+  const bad: Project = { directory: "/x", manifest: manifest("ontologies/tech-architecture"), sources: [{ uri: "bad.todl", text: "element Broken : DoesNotExist;\n" }], resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(bad), createSink: () => sink });
 
   const result = await compiler.compile("/x");

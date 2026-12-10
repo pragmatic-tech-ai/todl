@@ -36,7 +36,7 @@ function sources(project: string): Src[]
 }
 const manifest = (project: string) => parseManifest(readFileSync(join(PROJECTS, project, "project.plexus"), "utf8"));
 
-const metaDoc = toJSON(check(sources("meta-models/tech-architecture")).model);
+const metaDoc = toJSON(check(sources("ontologies/tech-architecture")).model);
 const msDoc = toJSON(checkAgainst([metaDoc], sources("libraries/microsoft")).model);
 const awsDoc = toJSON(checkAgainst([metaDoc], sources("libraries/aws")).model);
 
@@ -55,7 +55,7 @@ async function installFixture(): Promise<string>
     const dir = join(nodeModules, "@pragmatic-tech-ai", m.id as string);
     await new PackageCompiler(source).compile(join(PROJECTS, project), { outDir: dir });
   };
-  await packInto("meta-models/tech-architecture", empty);
+  await packInto("ontologies/tech-architecture", empty);
   await packInto("libraries/microsoft", withMeta);
   await packInto("libraries/aws", withMeta);
   return nodeModules;
@@ -66,7 +66,7 @@ test("discovers installed packages and resolves the app's closure, deps-first", 
   const packages = readInstalledPackages(nodeModules);
   assert.equal(packages.length, 3, "found all three TODL packages");
 
-  const closure = resolveClosure(packages, dependencyNames(manifest("architectures/test_architecture")));
+  const closure = resolveClosure(packages, dependencyNames(manifest("applications/test_architecture")));
   assert.equal(closure.ontologies.length, 1);
   assert.equal(closure.libraries.length, 2);
   assert.equal(closure.order[0], "@pragmatic-tech-ai/todl-test-tech-architecture", "meta-model resolved before libraries");
@@ -77,10 +77,10 @@ test("discovers installed packages and resolves the app's closure, deps-first", 
 
 test("end-to-end: resolved closure + app model yields the instances", async () => {
   const nodeModules = await installFixture();
-  const closure = resolveClosure(readInstalledPackages(nodeModules), dependencyNames(manifest("architectures/test_architecture")));
+  const closure = resolveClosure(readInstalledPackages(nodeModules), dependencyNames(manifest("applications/test_architecture")));
   const graph = composeClosure(closure);
 
-  const appDoc = toJSON(checkAgainst([metaDoc, msDoc, awsDoc], sources("architectures/test_architecture")).model);
+  const appDoc = toJSON(checkAgainst([metaDoc, msDoc, awsDoc], sources("applications/test_architecture")).model);
   await TODL.Load(graph, new DocumentSource(appDoc));
 
   const total = graph.Models.reduce(

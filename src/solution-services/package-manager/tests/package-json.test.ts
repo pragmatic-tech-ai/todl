@@ -12,7 +12,7 @@ const manifest = (project: string) =>
   parseManifest(readFileSync(join(PROJECTS, project, "project.plexus"), "utf8"));
 
 test("meta-model manifest → package.json with no dependencies", () => {
-  const pkg = toPackageJson(manifest("meta-models/tech-architecture"));
+  const pkg = toPackageJson(manifest("ontologies/tech-architecture"));
   assert.equal(pkg.name, "@pragmatic-tech-ai/todl-test-tech-architecture");
   assert.equal(pkg.version, "0.1.0");
   assert.deepEqual(pkg.dependencies, {});

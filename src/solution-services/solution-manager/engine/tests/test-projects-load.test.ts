@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { ProjectType } from '../../../package-manager/manifest.js'
 import { ServiceProvider, type IStorage } from '@pragmatic-tech-ai/todl-runtime'
 import { NodeFsStorage } from '@pragmatic-tech-ai/todl-runtime/node'
 import { Solution } from '../solution.js'
@@ -19,9 +21,20 @@ import { type IProjectFactory } from '../../../project-services/core/project-fac
 
 const TEST_PROJECTS = join(dirname(fileURLToPath(import.meta.url)), '../../../../../test_projects')
 
-const META_MODEL = 'meta-models/tech-architecture'
+const META_MODEL = 'ontologies/tech-architecture'
 const AWS_LIBRARY = 'libraries/aws'
 const MICROSOFT_LIBRARY = 'libraries/microsoft'
+
+// Regression: a deliberately-unmigrated pre-rename project on disk (type "architecture",
+// legacy binding keys metaModels/architectures) must backward-read to the current schema.
+test('backward-reads a legacy on-disk project (meta-model/architecture → ontology/application)', () =>
+{
+    const raw = readFileSync(join(TEST_PROJECTS, '_legacy/legacy-app/project.plexus'), 'utf8')
+    const m = parseManifest(raw)
+    assert.equal(m.type, ProjectType.App)
+    assert.deepEqual(m.ontologies, [{ id: 'tech-architecture', version: '0.3.0' }])
+    assert.deepEqual(m.applications, [{ id: 'sub-app', version: '0.1.0' }])
+})
 
 // A storage rooted at a test_projects fixture (opened in place — the fixtures are
 // already scaffolded, so opening writes nothing).

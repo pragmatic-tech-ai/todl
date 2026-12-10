@@ -19,7 +19,7 @@ const emptyBackends = (): IPackageSource => new StoragePackageStore(new FakeStor
 async function backendsWithMetaModel(): Promise<IPackageSource>
 {
   const sink = new MemorySink();
-  const r = await new PackageCompiler(emptyBackends(), { createSink: () => sink }).compile(join(PROJECTS, "meta-models/tech-architecture"));
+  const r = await new PackageCompiler(emptyBackends(), { createSink: () => sink }).compile(join(PROJECTS, "ontologies/tech-architecture"));
   assert.ok(r.ok, `meta-model compiles: ${r.errors.map((e) => e.message).join(", ")}`);
   const store = new FakeStorage();
   await store.WriteText("todl-test-tech-architecture/0.1.0/model.json", sink.files.get("model.json") as string);

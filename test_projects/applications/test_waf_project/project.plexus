@@ -1,8 +1,8 @@
 {
-  "type": "architecture",
-  "name": "todl-test-hubspoke",
+  "type": "application",
+  "name": "todl-test-waf",
   "version": 1,
-  "metaModels": [
+  "ontologies": [
     {
       "id": "todl-test-tech-architecture",
       "version": "0.1.0"
