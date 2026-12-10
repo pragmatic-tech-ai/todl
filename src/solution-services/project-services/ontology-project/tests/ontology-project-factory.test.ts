@@ -22,7 +22,7 @@ function factory(provider: ServiceProvider = new ServiceProvider()): OntologyPro
     return new OntologyProjectFactory(provider)
 }
 
-test('declares the meta-model type and .todl format', () => {
+test('declares the ontology type and .todl format', () => {
     const f = factory()
     assert.equal(OntologyProjectFactory.ProjectType, 'ontology')
     assert.equal(f.formats[0]!.extension, '.todl')
@@ -30,15 +30,15 @@ test('declares the meta-model type and .todl format', () => {
     assert.equal(f.typeId, 'ontology')
 })
 
-test('createProject writes id/packageVersion and the meta-model scaffold', async (t) => {
+test('createProject writes id/packageVersion and the ontology scaffold', async (t) => {
     const storage = await tempDir(t)
     await factory().createProject(storage, 'My Model')
     const m = JSON.parse(await storage.ReadText('project.plexus'))
     assert.equal(m.type, 'ontology')
     assert.equal(m.id, 'my-model')
     assert.equal(m.packageVersion, '0.1.0')
-    assert.match(await storage.ReadText('CLAUDE.md'), /meta-model/i)
-    assert.equal(await storage.Exists('.claude/meta-model-guide.md'), true)
+    assert.match(await storage.ReadText('CLAUDE.md'), /ontology/i)
+    assert.equal(await storage.Exists('.claude/ontology-guide.md'), true)
     assert.equal(await storage.Exists('.claude/commands/new-concept.md'), true)
 })
 

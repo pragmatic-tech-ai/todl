@@ -1,9 +1,9 @@
 ---
-description: Scaffold a new TODL concept skeleton in this meta-model project
+description: Scaffold a new TODL concept skeleton in this ontology project
 argument-hint: <ConceptName>
 ---
 
-Add a new TODL concept named `$ARGUMENTS` to this meta-model.
+Add a new TODL concept named `$ARGUMENTS` to this ontology.
 
 If `$ARGUMENTS` is empty, ask for the concept name first (PascalCase),
 then proceed.

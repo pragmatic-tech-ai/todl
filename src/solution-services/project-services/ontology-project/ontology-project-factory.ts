@@ -3,7 +3,7 @@ import { type ProjectFileFormat } from '../core/project-factory.js'
 import { ProducerProjectFactory } from '../core/producer-project-factory-base.js'
 import { CLAUDE_DIR, CLAUDE_MD_FILENAME, type ScaffoldFile } from '../core/todl-project-factory.js'
 import { ProjectNodeKind } from '../core/project.js'
-import { META_MODEL_CLAUDE_ROOT, META_MODEL_GUIDE, META_MODEL_NEW_CONCEPT } from '../core/scaffold.generated.js'
+import { ONTOLOGY_CLAUDE_ROOT, ONTOLOGY_GUIDE, ONTOLOGY_NEW_CONCEPT } from '../core/scaffold.generated.js'
 
 // The 'meta-model' project type. Internally identical to a library — all producer logic
 // lives in ProducerProjectFactory; this subclass declares only the user-facing identity
@@ -32,9 +32,9 @@ export class OntologyProjectFactory extends ProducerProjectFactory
     protected scaffoldContributions(): readonly ScaffoldFile[]
     {
         return [
-            { path: CLAUDE_MD_FILENAME, content: META_MODEL_CLAUDE_ROOT },
-            { path: `${CLAUDE_DIR}/meta-model-guide.md`, content: META_MODEL_GUIDE },
-            { path: `${CLAUDE_DIR}/commands/new-concept.md`, content: META_MODEL_NEW_CONCEPT },
+            { path: CLAUDE_MD_FILENAME, content: ONTOLOGY_CLAUDE_ROOT },
+            { path: `${CLAUDE_DIR}/ontology-guide.md`, content: ONTOLOGY_GUIDE },
+            { path: `${CLAUDE_DIR}/commands/new-concept.md`, content: ONTOLOGY_NEW_CONCEPT },
         ]
     }
 }

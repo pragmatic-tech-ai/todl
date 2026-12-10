@@ -78,7 +78,7 @@ Every parent-less concept implicitly extends the prelude's root concept
 **`Element`** (which provides optional `label` and `description`), so those two
 fields are always available even when a concept does not redeclare them.
 
-## 3. `concept` — a type in the meta-model
+## 3. `concept` — a type in the ontology
 
 A concept is a first-class entity: the unit authors instantiate and the compiler
 validates. It carries fields, relationships, and invariants.
@@ -313,11 +313,11 @@ and `iconSource.order`, which are required:
 
 ## 7. Instances, classes, containment
 
-Meta-model authors mostly write concepts/primitives/taxonomies; the *data*
+Ontology authors mostly write concepts/primitives/taxonomies; the *data*
 (instances) is authored in architecture projects. You'll still read and
 occasionally write instances:
 
-    // model <id> : <meta-model> [uses <library> , … ] { concrete instances }
+    // model <id> : <ontology> [uses <library> , … ] { concrete instances }
     model acme : acmeEa uses azureCatalog
     {
         Component businessAgent
@@ -331,8 +331,8 @@ occasionally write instances:
     }
 
 - **A concrete instance must live inside a `model` block.** A `model <id> :
-  <meta-model> [uses <library>, …] { … }` is the sole carrier of instances; the
-  `:` names the meta-model and `uses` lists the libraries it draws terms from
+  <ontology> [uses <library>, …] { … }` is the sole carrier of instances; the
+  `:` names the ontology and `uses` lists the libraries it draws terms from
   (both are **namespace names** that must be in scope). A concrete instance
   declared at top level is an error (`instance.orphan`).
 - A nested record inside a body expresses **containment** (the `Component` lives
@@ -345,7 +345,7 @@ occasionally write instances:
 
 ### 7.1 Operators — author-declared edge glyphs
 
-Edge glyphs like `-->` and `==>` are **not built in**; a meta-model **declares**
+Edge glyphs like `-->` and `==>` are **not built in**; a ontology **declares**
 them with the `operator` keyword, binding a glyph to a concept that the edge
 materializes. Two forms, declared at namespace level (outside any `model`):
 
@@ -361,7 +361,7 @@ materializes. Two forms, declared at namespace level (outside any `model`):
   materializes a full reified instance of `Concept` (a `connector`, a `step`) with
   its two endpoint fields set. The **relationship** form
   (`operator glyph : Concept.member;`) adds a plain relationship edge.
-- The tech-architecture meta-model, for example, declares
+- The tech-architecture ontology, for example, declares
   `operator --> : connector (from, to);` and `operator ==> : step (src, dst);`.
 
 ### 7.2 Using an operator (as a statement or a value)
@@ -419,14 +419,14 @@ The Problems panel reports these families (code → meaning):
   concept.
 - `invariant.failed` — an instance violates a concept invariant.
 - `Class.override` / `Class.binding-invalid` — a `class` illegally overrides a
-  field, or an `instanceof` / meta-model binding doesn't resolve. (These codes
+  field, or an `instanceof` / ontology binding doesn't resolve. (These codes
   carry a capital `C`; the codes are case-sensitive.)
 - `taxonomy.*` — a taxonomy represents no concept, a value doesn't resolve to a
   term, or a term names a concept the taxonomy doesn't represent.
 - `Instance.ambiguous-field-binding` — an assignment can't be matched to a single
   field. (Capital `I` — case-sensitive, like the `Class.*` codes above.)
 - `instance.orphan` — a concrete instance is declared outside a `model` block.
-- `model.binding-undefined` — a `model`'s `: <meta-model>` or a `uses` entry names
+- `model.binding-undefined` — a `model`'s `: <ontology>` or a `uses` entry names
   a namespace no loaded module provides.
 - `constructor.out-of-scope` — an instance's concept or class comes from a
   namespace the enclosing `model` doesn't bind (via `:` or `uses`).
@@ -483,8 +483,8 @@ spurious later diagnostics. Re-check after each fix.
 
 ## 11. Beyond the core — advanced declarations
 
-The parser accepts further declaration keywords used by specialised meta-models;
-they are **rarely hand-authored** in a typical architecture / meta-model /
+The parser accepts further declaration keywords used by specialised ontologies;
+they are **rarely hand-authored** in a typical architecture / ontology /
 library project, and each is its own topic — read the package's own examples
 before using one. Named here only so you recognise them as real (not syntax
 errors):

@@ -1,16 +1,16 @@
-# Authoring a meta-model
+# Authoring an ontology
 
 Companion to `.claude/todl-manual.md` (the language). This is about **what to put
 in the model** and the path from source to published artifact.
 
-## What a meta-model is
+## What an ontology is
 
-A meta-model is the schema layer of an architecture: the vocabulary that
+An ontology is the schema layer of an architecture: the vocabulary that
 *architecture* projects instantiate and *library* projects render. You define
 the types (concepts), their allowed values (taxonomies), their base data shapes
 (primitives), how they relate (relationships), and the rules they must satisfy
 (invariants). Downstream projects don't redefine any of this — they bind to your
-published meta-model and build on it.
+published ontology and build on it.
 
 ## The three building blocks — how to choose
 
@@ -104,7 +104,7 @@ descriptor record to author.
    whole project is one compilation unit.
 3. **Reach zero errors.** Warnings are advisory; errors block publishing.
 4. **Publish** from the project menu. Publishing re-validates, then writes the
-   compiled model (`model.json`) plus the raw sources into the shared meta-models
+   compiled model (`model.json`) plus the raw sources into the shared ontologies
    backend under `<id>/<modelVersion>/`. **A project with any error publishes
    nothing** — fix them first.
 

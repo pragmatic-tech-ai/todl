@@ -1,10 +1,10 @@
-# Meta-model project (TODL)
+# Ontology project (TODL)
 
-This project defines a **meta-model** in **TODL** — the concepts, primitives,
+This project defines an **ontology** in **TODL** — the concepts, primitives,
 taxonomies, relationships, and invariants that downstream *architecture* and
 *library* projects build on. You (the agent) help author and refine it. When the
 whole project validates clean, the author **publishes** it to the shared
-meta-models backend, where other projects consume it as `<id>@<modelVersion>`.
+ontologies backend, where other projects consume it as `<id>@<modelVersion>`.
 
 ## What you edit
 
@@ -22,9 +22,9 @@ identifiers, bare references (no `@`/`$`), `?`/`[]`/`[+]` cardinality,
 author-declared operator glyphs, typed inline object literals, and the standard
 prelude annotations (`icon`/`label`/`wiki`/`iconSource`).
 
-One meta-model habit on top of those: **concepts are singular nouns, their
+One ontology habit on top of those: **concepts are singular nouns, their
 taxonomy is that noun in plural** — `Technology` → `taxonomy Technologies :
-represents Technology`. See `.claude/meta-model-guide.md`.
+represents Technology`. See `.claude/ontology-guide.md`.
 
 ## Workflow
 
@@ -35,7 +35,7 @@ represents Technology`. See `.claude/meta-model-guide.md`.
    an unresolved reference, a cardinality violation, or a `relationship` whose
    `target` isn't a concept.
 4. When the project is clean, the author runs **Publish** from the project menu →
-   the compiled model plus the raw sources are written to the meta-models
+   the compiled model plus the raw sources are written to the ontologies
    backend.
 
 ## Asking the user
@@ -51,7 +51,7 @@ forks, not for confirmations you can infer or trivial defaults.
 - `.claude/todl-rules.md` — the shared TODL golden rules (read this first).
 - `.claude/todl-manual.md` — the full language reference (declarations,
   cardinality, values, edges, diagnostics), grounded in the current parser.
-- `.claude/meta-model-guide.md` — how to shape a meta-model: concepts vs
+- `.claude/ontology-guide.md` — how to shape an ontology: concepts vs
   taxonomies vs primitives, invariants, and the publish contract.
 - `/new-concept <name>` — scaffold a concept skeleton
   (`.claude/commands/new-concept.md`).

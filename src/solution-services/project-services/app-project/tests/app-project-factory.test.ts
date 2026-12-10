@@ -72,10 +72,10 @@ test('createProject omits empty base bindings from the manifest', async (t) => {
     assert.equal('applications' in m, false)
 })
 
-test('createProject lays down the architecture CLAUDE.md over the shared TODL scaffold', async (t) => {
+test('createProject lays down the workspace CLAUDE.md over the shared TODL scaffold', async (t) => {
     const storage = await tempStorage(t)
     await factory().createProject(storage, 'P')
-    assert.match(await storage.ReadText('CLAUDE.md'), /Architecture project/i)
+    assert.match(await storage.ReadText('CLAUDE.md'), /Workspace/i)
     assert.equal(await storage.Exists('.claude/todl-manual.md'), true)
     assert.equal(await storage.Exists('.claude/todl-rules.md'), true)
 })

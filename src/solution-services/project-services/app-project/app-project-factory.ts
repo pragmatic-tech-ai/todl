@@ -8,7 +8,7 @@ import {
 import { type ProjectBaseModelBindings, type PublishedBaseModelReference } from '../core/base-binding.js'
 import { ProjectNodeKind } from '../core/project.js'
 import { TodlProjectFactory, CLAUDE_MD_FILENAME, type ScaffoldFile } from '../core/todl-project-factory.js'
-import { ARCHITECTURE_CLAUDE_ROOT } from '../core/scaffold.generated.js'
+import { APP_CLAUDE_ROOT } from '../core/scaffold.generated.js'
 import { type IProjectContentGenerator } from '../generators/project-content-generator.js'
 import { AppGenerator } from '../generators/app-generator.js'
 import { DtoGenerator } from '../generators/dto-generator.js'
@@ -108,7 +108,7 @@ export class AppProjectFactory extends TodlProjectFactory implements IVersionedP
     // + rules are added by the base.
     protected scaffoldContributions(): readonly ScaffoldFile[]
     {
-        return [{ path: CLAUDE_MD_FILENAME, content: ARCHITECTURE_CLAUDE_ROOT }]
+        return [{ path: CLAUDE_MD_FILENAME, content: APP_CLAUDE_ROOT }]
     }
 
     // The content generators for an architecture project (§ IGeneratingProjectFactory) —
