@@ -135,6 +135,17 @@ test('CreateProject without a location creates a member inside the active titled
     assert.equal(found, true)
 })
 
+test('CreateProject into the active solution does not track the member as a loose project', async () =>
+{
+    const h = new Harness()
+    await h.manager.NewSolution('/work/sol')
+    await h.manager.Save()
+    const out = await h.lifecycle.CreateProject({ type: ProjectType.Architecture, name: 'newproj', bindings: {} })
+    assert.equal(out.created, true)
+    assert.deepEqual(h.session.folders, [])
+    assert.deepEqual(h.recents.paths, [])
+})
+
 test('CreateProject without a location in an untitled solution returns NoActiveSolution and writes nothing', async () =>
 {
     const h = new Harness()

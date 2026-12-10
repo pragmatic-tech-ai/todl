@@ -160,8 +160,10 @@ export class ProjectLifecycle
                 (t) => this.Factories().factoryFor(t))
             if (!member.IsResolved) return { created: false, error: CreateError.Unresolved }
             await this.manager.Save()
+            // Not tracked as a loose project: the solution manifest persists the member and
+            // it reopens with the solution. Storage.Root is a display label for a remote
+            // member, not a routable location.
             const folder = member.Storage?.Root ?? name
-            await this.Track(member, folder, name, spec.type)
             return { created: true, member, folder, name, type: spec.type }
         }
         catch
