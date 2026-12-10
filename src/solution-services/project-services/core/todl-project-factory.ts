@@ -13,6 +13,7 @@ import { Project, ProjectNode, ProjectNodeKind } from './project.js'
 import { TODL_MANUAL_SOURCE, TODL_RULES_SOURCE } from './scaffold.generated.js'
 import { ProjectEventsKey, ProjectEventKind } from '../generators/project-events.js'
 import { parseManifest } from '../../package-manager/manifest.js'
+import { ProjectVocabulary } from '../../package-manager/project-vocabulary.js'
 
 // The base for every TODL-authoring project type. It owns the whole project
 // lifecycle common to architecture / meta-model / library — manifest write+read,
@@ -81,6 +82,9 @@ export abstract class TodlProjectFactory extends ServiceBase implements IProject
     public async openProject(storage: IStorage): Promise<Project>
     {
         const manifest = JSON.parse(await storage.ReadText(PROJECT_MANIFEST_FILENAME)) as ProjectManifestEnvelope
+        // Normalize the legacy on-disk type value (meta-model / architecture) forward so
+        // Project.Type and factory lookup see the canonical ontology / application value.
+        manifest.type = ProjectVocabulary.CanonicalValue(manifest.type) as ProjectManifestEnvelope['type']
         await this.ensureScaffold(storage)          // self-heal any missing scaffold file
         return this.buildProject(storage, manifest)
     }
@@ -89,6 +93,9 @@ export abstract class TodlProjectFactory extends ServiceBase implements IProject
     {
         // Only the name tracks the project; every other manifest field is preserved.
         const manifest = JSON.parse(await storage.ReadText(PROJECT_MANIFEST_FILENAME)) as ProjectManifestEnvelope
+        // A re-save migrates the legacy type value forward (write-forward); binding keys
+        // are left as-is and normalized on read.
+        manifest.type = ProjectVocabulary.CanonicalValue(manifest.type) as ProjectManifestEnvelope['type']
         manifest.name = project.Name
         await storage.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify(manifest, null, 2))
     }

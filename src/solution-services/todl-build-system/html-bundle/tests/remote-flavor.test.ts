@@ -49,7 +49,7 @@ class Fixture
             Sandbox: new FakeStorage(),
             Artifacts: new BuildArtifacts(),
             Source: new EmptyPackageSource(),
-            Manifest: { type: ProjectType.Architecture, name: "my-arch", version: 1, id: "my-arch" },
+            Manifest: { type: ProjectType.App, name: "my-arch", version: 1, id: "my-arch" },
             Options: options,
             Diagnostics: new DiagnosticSink(),
         };

@@ -73,21 +73,21 @@ class World
     constructor()
     {
         this.Meta = World.Storage("mm", World.MetaFile, World.MetaSource,
-            { type: ProjectType.MetaModel, name: World.MetaId, version: 1, id: World.MetaId, packageVersion: World.Version });
+            { type: ProjectType.Ontology, name: World.MetaId, version: 1, id: World.MetaId, packageVersion: World.Version });
         this.Lib = World.Storage("lib", World.LibFile, World.LibSource,
             {
                 type: ProjectType.Library, name: World.LibId, version: 1, id: World.LibId, packageVersion: World.Version,
-                metaModels: [{ id: World.MetaId, version: World.Version }],
+                ontologies: [{ id: World.MetaId, version: World.Version }],
             });
         this.Arch = World.Storage("arch", World.ModelFile, World.ArchSource,
             {
-                type: ProjectType.Architecture, name: World.ArchName, version: 1,
+                type: ProjectType.App, name: World.ArchName, version: 1,
                 libraries: [{ id: World.LibId, version: World.Version }],
             });
         this.Solution = new Solution("S");
-        this.Solution.AddMember(World.MetaId, ProjectType.MetaModel).Storage = this.Meta;
+        this.Solution.AddMember(World.MetaId, ProjectType.Ontology).Storage = this.Meta;
         this.Solution.AddMember(World.LibId, ProjectType.Library).Storage = this.Lib;
-        this.Solution.AddMember(World.ArchName, ProjectType.Architecture).Storage = this.Arch;
+        this.Solution.AddMember(World.ArchName, ProjectType.App).Storage = this.Arch;
         this.Manager = new FakeManager(this.Solution);
         const provider = new ServiceProvider();
         provider.registerInstance(SolutionManagerService.Key, this.Manager as unknown as SolutionManagerService);
@@ -107,7 +107,7 @@ class World
     public static MetaStorage(root: string, id: string, source: string): IStorage
     {
         return World.Storage(root, "m.todl", source,
-            { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: "1.0.0" });
+            { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: "1.0.0" });
     }
 
     // A single-meta-model solution, for the solution-switch test.
@@ -115,7 +115,7 @@ class World
     {
         const storage = World.MetaStorage(root, id, source);
         const solution = new Solution(name);
-        solution.AddMember(id, ProjectType.MetaModel).Storage = storage;
+        solution.AddMember(id, ProjectType.Ontology).Storage = storage;
         return { solution, storage };
     }
 
@@ -124,7 +124,7 @@ class World
     public InsertMeta(root: string, id: string, source: string): IStorage
     {
         const storage = World.MetaStorage(root, id, source);
-        const member = new SolutionMember({ path: id, type: ProjectType.MetaModel });
+        const member = new SolutionMember({ path: id, type: ProjectType.Ontology });
         member.Storage = storage;
         this.Solution.Members.Add(member);
         return storage;

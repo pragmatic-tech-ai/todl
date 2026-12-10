@@ -42,7 +42,7 @@ class Fixtures
     // A meta-model member's files — a producer whose own manifest binds nothing.
     public static MetaModelFiles(id: string, version: string, concept: string): Record<string, string>
     {
-        const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: version };
+        const manifest: ProjectManifest = { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: version };
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
             [Fixtures.ModelFileName]: `namespace ${Fixtures.MetaModelNamespace} { concept ${concept} { } }`,
@@ -55,7 +55,7 @@ class Fixtures
     {
         const manifest: ProjectManifest = {
             type: ProjectType.Library, name: id, version: 1, id, packageVersion: "1.0.0",
-            metaModels: [{ id: metaModelId, version: metaModelVersion }],
+            ontologies: [{ id: metaModelId, version: metaModelVersion }],
         };
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
@@ -159,9 +159,9 @@ test("removing a member evicts it and its dependents only", async () =>
 {
     // lib depends on mm; removing mm must evict both. other is untouched.
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
-        { id: "other", type: "meta-model", storage: Fixtures.Storage("other", Fixtures.MetaModelFiles("other", "1.0.0", "Unrelated")) },
+        { id: "other", type: "ontology", storage: Fixtures.Storage("other", Fixtures.MetaModelFiles("other", "1.0.0", "Unrelated")) },
     ]);
     await world.Prime("mm", "lib", "other");
 
@@ -173,9 +173,9 @@ test("removing a member evicts it and its dependents only", async () =>
 test("a reference change on one member evicts only that member + dependents", async () =>
 {
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
-        { id: "other", type: "meta-model", storage: Fixtures.Storage("other", Fixtures.MetaModelFiles("other", "1.0.0", "Unrelated")) },
+        { id: "other", type: "ontology", storage: Fixtures.Storage("other", Fixtures.MetaModelFiles("other", "1.0.0", "Unrelated")) },
     ]);
     await world.Prime("mm", "lib", "other");
 
@@ -192,7 +192,7 @@ test("a reference change on one member evicts only that member + dependents", as
 test("a change under a member evicts only that member + dependents and bumps the token", async () =>
 {
     const world = World.Build([
-        { id: "c", type: "meta-model", storage: Fixtures.Storage("c", Fixtures.MetaModelFiles("c", "1.0.0", "Standalone")) },
+        { id: "c", type: "ontology", storage: Fixtures.Storage("c", Fixtures.MetaModelFiles("c", "1.0.0", "Standalone")) },
     ]);
     await world.Prime("c");
     const before = world.Service.BaseSetToken;
@@ -206,7 +206,7 @@ test("a change under a member evicts only that member + dependents and bumps the
 test("dispose() unsubscribes (no eviction after dispose)", async () =>
 {
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
     ]);
     await world.Prime("mm", "lib");
@@ -224,7 +224,7 @@ test("dispose() unsubscribes (no eviction after dispose)", async () =>
 test("dispose() truly unsubscribes the ReferencesChanged arm (handler detached, no effect)", async () =>
 {
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
     ]);
     await world.Prime("mm", "lib");
@@ -258,7 +258,7 @@ test("after a token bump the next request for the same project re-sends Context.
 {
     const spy = new SpyEngine();
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
     ], spy);
     await world.Prime("mm");
     const uri = "file:///solution/mm/model.todl";
@@ -294,7 +294,7 @@ test("editing a base member refreshes its dependents' warm bases (dependent re-s
 {
     const engine = new CapturingEngine();
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
     ], engine);
     await world.Prime("mm", "lib");
@@ -318,7 +318,7 @@ test("removing a base member refreshes its dependents' warm bases (dependent dro
 {
     const engine = new CapturingEngine();
     const world = World.Build([
-        { id: "mm", type: "meta-model", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
+        { id: "mm", type: "ontology", storage: Fixtures.Storage("mm", Fixtures.MetaModelFiles("mm", "1.0.0", "Widget")) },
         { id: "lib", type: "library", storage: Fixtures.Storage("lib", Fixtures.LibraryFiles("lib", "mm", "1.0.0", "Gadget", "Widget")) },
     ], engine);
     await world.Prime("mm", "lib");

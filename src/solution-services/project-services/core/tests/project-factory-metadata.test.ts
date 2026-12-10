@@ -13,7 +13,7 @@ test('each factory reports its self-describing type metadata', () => {
     const p = new ServiceProvider()
 
     const mm = new MetaModelProjectFactory(p)
-    assert.equal(mm.typeId, 'meta-model')
+    assert.equal(mm.typeId, 'ontology')
     assert.equal(mm.title, 'Meta-model Project')
     assert.equal(mm.description, 'Author and validate TODL meta-model definitions.')
 
@@ -23,7 +23,7 @@ test('each factory reports its self-describing type metadata', () => {
     assert.equal(lib.description, 'Author a technology library (taxonomy) against a meta-model.')
 
     const arch = new ArchitectureProjectFactory(p)
-    assert.equal(arch.typeId, 'architecture')
+    assert.equal(arch.typeId, 'application')
     assert.equal(arch.title, 'Architecture Project')
     assert.equal(arch.description, '')
 })

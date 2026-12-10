@@ -172,12 +172,12 @@ test("getContents bundles sources, manifest, meta, model, deps + versions in one
 test("resolveClosure BFS-fetches transitive deps then orders deps-first", async () => {
   const fake = new FakeRegistry();
   const seed = seeder(fake);
-  await publishPackage(seed, "tech-architecture", "0.1.0", { kind: "meta-model", id: "tech-architecture" });
+  await publishPackage(seed, "tech-architecture", "0.1.0", { kind: "ontology", id: "tech-architecture" });
   await publishPackage(seed, "aws", "0.1.0", { kind: "library", id: "aws" }, { [`${SCOPE}/tech-architecture`]: "0.1.0" });
 
   const closure = await manager(fake).resolveClosure([`${SCOPE}/aws`]);
   assert.deepEqual(closure.order, [`${SCOPE}/tech-architecture`, `${SCOPE}/aws`]);
-  assert.equal(closure.metaModels.length, 1);
+  assert.equal(closure.ontologies.length, 1);
   assert.equal(closure.libraries.length, 1);
 });
 

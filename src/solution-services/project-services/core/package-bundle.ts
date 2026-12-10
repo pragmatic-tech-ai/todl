@@ -30,7 +30,7 @@ export interface PackageBundle
     version: string
     name: string
     description?: string
-    metaModels: readonly PublishedBaseModelReference[]
+    ontologies: readonly PublishedBaseModelReference[]
     libraries: readonly PublishedBaseModelReference[]
     classes: readonly PublishedClass[]
     assets: readonly string[]

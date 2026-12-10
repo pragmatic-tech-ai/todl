@@ -1,7 +1,7 @@
 /**
  * Resolve/load adapter (design: todl-package-manager §3/§5, SP3). npm has already
  * installed the (flat, exact-pinned) dependency tree; this turns that tree into the
- * ordered, deduped `metaModels[]` + `libraries[]` the runtime `ComposeGraph`
+ * ordered, deduped `ontologies[]` + `libraries[]` the runtime `ComposeGraph`
  * consumes. Pure over an in-memory `InstalledPackage[]`; the host-specific
  * discovery (Node node_modules, browser bundled handles) lives in loaders.
  */
@@ -23,7 +23,7 @@ export interface InstalledPackage
 /** A resolved dependency closure, split by kind in dependency-first order. */
 export interface ResolvedClosure
 {
-  metaModels: TodlDocument[];
+  ontologies: TodlDocument[];
   libraries: TodlDocument[];
   /** Resolved package names in load order (deps before dependents). */
   order: string[];
@@ -33,7 +33,7 @@ export interface ResolvedClosure
 export function dependencyNames(manifest: ProjectManifest, scope: string = DEFAULT_SCOPE): string[]
 {
   const names: string[] = [];
-  for (const meta of manifest.metaModels ?? []) names.push(`${scope}/${meta.id}`);
+  for (const meta of manifest.ontologies ?? []) names.push(`${scope}/${meta.id}`);
   for (const library of manifest.libraries ?? []) names.push(`${scope}/${library.id}`);
   return names;
 }
@@ -73,7 +73,7 @@ export function resolveClosure(packages: readonly InstalledPackage[], rootDeps: 
   for (const dep of rootDeps) visit(dep, []);
 
   return {
-    metaModels: ordered.filter((p) => p.meta.kind === ProjectType.MetaModel).map((p) => p.document),
+    ontologies: ordered.filter((p) => p.meta.kind === ProjectType.Ontology).map((p) => p.document),
     libraries: ordered.filter((p) => p.meta.kind === ProjectType.Library).map((p) => p.document),
     order: ordered.map((p) => p.name),
   };
@@ -82,5 +82,5 @@ export function resolveClosure(packages: readonly InstalledPackage[], rootDeps: 
 /** Compose a resolved closure into a runtime schema `Graph`. */
 export function composeClosure(closure: ResolvedClosure): Graph
 {
-  return TODL.ComposeGraph(closure.metaModels, closure.libraries);
+  return TODL.ComposeGraph(closure.ontologies, closure.libraries);
 }

@@ -115,7 +115,7 @@ class ComposerFixtures
     public static ArchManifest(): ProjectManifest
     {
         return {
-            type: ProjectType.Architecture,
+            type: ProjectType.App,
             name: "Test Architecture",
             version: 1,
             id: "test-architecture",
@@ -128,7 +128,7 @@ class ComposerFixtures
     {
         return {
             ...ComposerFixtures.ArchManifest(),
-            metaModels: [{ id: ComposerFixtures.BoundMetaModelId, version: ComposerFixtures.BoundMetaModelVersion }],
+            ontologies: [{ id: ComposerFixtures.BoundMetaModelId, version: ComposerFixtures.BoundMetaModelVersion }],
         };
     }
 
@@ -163,13 +163,13 @@ class ComposerFixtures
 
     // An open, unpublished meta-model member's storage: project.plexus (id/version
     // matching BoundArchManifest's binding) + the .todl declaring `acme.Widget` — the
-    // live sibling a consumer's metaModels binding resolves against when a
+    // live sibling a consumer's ontologies binding resolves against when a
     // SolutionManagerService is registered (instead of the published store).
     public static async LiveMetaModelStorage(): Promise<FakeStorage>
     {
         const storage = new FakeStorage();
         const manifest: ProjectManifest = {
-            type: ProjectType.MetaModel,
+            type: ProjectType.Ontology,
             name: "Acme Meta",
             version: 1,
             id: ComposerFixtures.BoundMetaModelId,
@@ -348,7 +348,7 @@ describe("ProjectSystemComposer", () =>
         const provider = new ServiceProvider();
         ProjectSystemComposer.Compose(provider);
         provider.registerInstance(SolutionManagerService.Key, ComposerFixtures.FakeSolutionManager([
-            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.MetaModel, storage: await ComposerFixtures.LiveMetaModelStorage() },
+            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.Ontology, storage: await ComposerFixtures.LiveMetaModelStorage() },
         ]));
         const store = new RecordingPackageStore();
         provider.registerInstance(PackageStoreKey, store);
@@ -378,7 +378,7 @@ describe("ProjectSystemComposer", () =>
         ProjectSystemComposer.Compose(provider);
         const liveMetaModel = await ComposerFixtures.LiveMetaModelStorageCounting();
         const manager = new SubscriptionSpyManager([
-            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.MetaModel, storage: liveMetaModel },
+            { id: ComposerFixtures.BoundMetaModelId, type: ProjectType.Ontology, storage: liveMetaModel },
         ]);
         provider.registerInstance(SolutionManagerService.Key, manager as unknown as SolutionManagerService);
 

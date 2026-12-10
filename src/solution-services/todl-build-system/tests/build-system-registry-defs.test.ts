@@ -98,7 +98,7 @@ describe("BuildSystemRegistry.RegisterResolved", () =>
     {
         const registry = new BuildSystemRegistry<CoreBuildContext, FakeTarget>();
         const lib = new FakeSystem("lib", [], "library");
-        const meta = new FakeSystem("meta", [], "meta-model");
+        const meta = new FakeSystem("meta", [], "ontology");
         registry.RegisterResolved(lib);
         registry.RegisterResolved(meta);
         assert.equal(registry.Get("lib"), lib);

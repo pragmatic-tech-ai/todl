@@ -121,9 +121,9 @@ class BuildStateWorld
     public static MetaSolution(name: string, root: string, id: string, source: string): Solution
     {
         const storage = BuildStateWorld.Storage(root, BuildStateWorld.MetaFile, source,
-            { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: BuildStateWorld.Version });
+            { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: BuildStateWorld.Version });
         const solution = new Solution(name);
-        solution.AddMember(id, ProjectType.MetaModel).Storage = storage;
+        solution.AddMember(id, ProjectType.Ontology).Storage = storage;
         return solution;
     }
 
@@ -136,10 +136,10 @@ class BuildStateWorld
         {
             const storage = BuildStateWorld.Storage(root, BuildStateWorld.MetaFile, BuildStateWorld.MetaSource,
                 {
-                    type: ProjectType.MetaModel, name: BuildStateWorld.DuplicateId, version: 1,
+                    type: ProjectType.Ontology, name: BuildStateWorld.DuplicateId, version: 1,
                     id: BuildStateWorld.DuplicateId, packageVersion: BuildStateWorld.Version,
                 });
-            solution.AddMember(root, ProjectType.MetaModel).Storage = storage;
+            solution.AddMember(root, ProjectType.Ontology).Storage = storage;
         }
         return solution;
     }
@@ -149,8 +149,8 @@ class BuildStateWorld
     public InsertMeta(root: string, id: string): SolutionMember
     {
         const storage = BuildStateWorld.Storage(root, BuildStateWorld.MetaFile, BuildStateWorld.MetaSource,
-            { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: BuildStateWorld.Version });
-        const member = new SolutionMember({ path: root, type: ProjectType.MetaModel });
+            { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: BuildStateWorld.Version });
+        const member = new SolutionMember({ path: root, type: ProjectType.Ontology });
         member.Storage = storage;
         this.Solution.Members.Add(member);
         return member;

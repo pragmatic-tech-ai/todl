@@ -136,7 +136,7 @@ test('RefreshBases invalidates by manifest id; no manifest id or storage is a no
     await ops.RefreshBases(noStorage)
     assert.equal(resolver.StaleMemberIds, before)
 
-    const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: 'mm', version: 1, id: 'mm', packageVersion: '1.0.0' }
+    const manifest: ProjectManifest = { type: ProjectType.Ontology, name: 'mm', version: 1, id: 'mm', packageVersion: '1.0.0' }
     await ops.RefreshBases(Fixtures.Member('fake', { [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest) }))
     assert.ok(resolver.StaleMemberIds.has('mm'))
 })

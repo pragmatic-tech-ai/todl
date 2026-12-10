@@ -23,7 +23,7 @@ class LocalFixture
     // A meta-model manifest with an id but NO packageVersion (an unpublished in-solution member).
     public static VersionlessManifest(): ProjectManifest
     {
-        return { type: ProjectType.MetaModel, name: "Widgets", version: 1, id: "widgets" };
+        return { type: ProjectType.Ontology, name: "Widgets", version: 1, id: "widgets" };
     }
 
     public static async Storage(): Promise<FakeStorage>
@@ -70,7 +70,7 @@ describe("ProjectModelProvider local (version-free) compile", () =>
 
     test("CompileLocal reports unresolved base bindings as errors", async () =>
     {
-        const manifest: ProjectManifest = { ...LocalFixture.VersionlessManifest(), metaModels: [{ id: "nope", version: "1.0.0" }] };
+        const manifest: ProjectManifest = { ...LocalFixture.VersionlessManifest(), ontologies: [{ id: "nope", version: "1.0.0" }] };
         const provider = new ProjectModelProvider(await LocalFixture.Storage(), manifest, new EmptySource());
 
         const model = await provider.CompileLocal();

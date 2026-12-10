@@ -157,6 +157,6 @@ export function supportsScaffold(
 // the corresponding factory `ProjectType` strings.
 export enum ProducerKind
 {
-    MetaModel = 'meta-model',
+    Ontology = 'ontology',
     Library = 'library',
 }

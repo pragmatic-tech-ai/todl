@@ -24,17 +24,17 @@ function factory(provider: ServiceProvider = new ServiceProvider()): MetaModelPr
 
 test('declares the meta-model type and .todl format', () => {
     const f = factory()
-    assert.equal(MetaModelProjectFactory.ProjectType, 'meta-model')
+    assert.equal(MetaModelProjectFactory.ProjectType, 'ontology')
     assert.equal(f.formats[0]!.extension, '.todl')
     assert.equal(f.formats[0]!.kind, ProjectNodeKind.Todl)
-    assert.equal(f.typeId, 'meta-model')
+    assert.equal(f.typeId, 'ontology')
 })
 
 test('createProject writes id/packageVersion and the meta-model scaffold', async (t) => {
     const storage = await tempDir(t)
     await factory().createProject(storage, 'My Model')
     const m = JSON.parse(await storage.ReadText('project.plexus'))
-    assert.equal(m.type, 'meta-model')
+    assert.equal(m.type, 'ontology')
     assert.equal(m.id, 'my-model')
     assert.equal(m.packageVersion, '0.1.0')
     assert.match(await storage.ReadText('CLAUDE.md'), /meta-model/i)

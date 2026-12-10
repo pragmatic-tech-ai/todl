@@ -67,7 +67,7 @@ test("discovers installed packages and resolves the app's closure, deps-first", 
   assert.equal(packages.length, 3, "found all three TODL packages");
 
   const closure = resolveClosure(packages, dependencyNames(manifest("architectures/test_architecture")));
-  assert.equal(closure.metaModels.length, 1);
+  assert.equal(closure.ontologies.length, 1);
   assert.equal(closure.libraries.length, 2);
   assert.equal(closure.order[0], "@pragmatic-tech-ai/todl-test-tech-architecture", "meta-model resolved before libraries");
 

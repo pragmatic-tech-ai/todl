@@ -7,7 +7,7 @@ import { BagScope } from '../bag-address.js'
 test('project-local bags land in project.local.json, never the shared manifest', async () =>
 {
     const storage = new FakeStorage('/p')
-    await storage.WriteText('project.plexus', JSON.stringify({ type: 'architecture', name: 'a' }))
+    await storage.WriteText('project.plexus', JSON.stringify({ type: 'application', name: 'a' }))
     const local = await ProjectLocalBagPersister.Open(storage)
     assert.equal(local.Scope, BagScope.Project)
     local.Create('npm-connection', 'gh').SetValue('DisplayName', 'GH')
@@ -21,13 +21,13 @@ test('project-local bags land in project.local.json, never the shared manifest',
 test('project-shared bags persist in the manifest bags section, preserving other fields', async () =>
 {
     const storage = new FakeStorage('/p')
-    await storage.WriteText('project.plexus', JSON.stringify({ type: 'architecture', name: 'a', metaModels: [{ id: 'x', version: '1' }] }))
+    await storage.WriteText('project.plexus', JSON.stringify({ type: 'application', name: 'a', ontologies: [{ id: 'x', version: '1' }] }))
     const shared = await ProjectSharedBagPersister.Open(storage)
     shared.Create('proj-setting', 'main').SetValue('theme', 'dark')
     await shared.Flush()
     const manifest = JSON.parse(await storage.ReadText('project.plexus'))
     assert.equal(manifest.bags['proj-setting'].main.theme, 'dark')
-    assert.deepEqual(manifest.metaModels, [{ id: 'x', version: '1' }])   // preserved
+    assert.deepEqual(manifest.ontologies, [{ id: 'x', version: '1' }])   // preserved
     assert.equal(manifest.name, 'a')
 })
 
@@ -46,7 +46,7 @@ test('both read empty when their file/section is absent (defensive)', async () =
     const storage = new FakeStorage('/p')
     const local = await ProjectLocalBagPersister.Open(storage)          // no sidecar
     assert.deepEqual(local.Ids('npm-connection'), [])
-    await storage.WriteText('project.plexus', JSON.stringify({ type: 'architecture', name: 'a' }))
+    await storage.WriteText('project.plexus', JSON.stringify({ type: 'application', name: 'a' }))
     const shared = await ProjectSharedBagPersister.Open(storage)        // no bags section
     assert.deepEqual(shared.Ids('anything'), [])
 })

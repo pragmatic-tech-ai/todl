@@ -146,7 +146,7 @@ function makeService(opts?: {
         },
     };
     const factories: IProjectFactoryRegistry = {
-        factoryFor: (type) => (type === 'architecture' ? new FakeProjectFactory() : undefined),
+        factoryFor: (type) => (type === 'application' ? new FakeProjectFactory() : undefined),
         All: () => [],
     };
     const prompts = new ScriptedPrompts(
@@ -215,7 +215,7 @@ test('New → Save writes <name>.pksln; Open reads it back with members', async 
     const { svc, roots } = makeService();
     await svc.NewSolution('/work/sol');
     svc.ActiveSolution!.Name = 'My Solution';
-    svc.ActiveSolution!.AddMember('./api', 'architecture');
+    svc.ActiveSolution!.AddMember('./api', 'application');
     await svc.Save();
 
     const stored = await roots.get('/work/sol')!.ReadText('My Solution.pksln');
@@ -233,7 +233,7 @@ test('New → Save writes <name>.pksln; Open reads it back with members', async 
 test('Save clears dirty; opening adds to RecentSolutions (move-to-front, deduped)', async () => {
     const { svc } = makeService();
     await svc.NewSolution('/work/sol');
-    svc.ActiveSolution!.AddMember('./a', 'architecture');
+    svc.ActiveSolution!.AddMember('./a', 'application');
     assert.equal(svc.ActiveSolution!.IsDirty, true);
     await svc.Save();
     assert.equal(svc.ActiveSolution!.IsDirty, false);
@@ -254,7 +254,7 @@ test('Compose runs members through the injected source and returns diagnostics',
 test('a dirty solution asks to discard and blocks replace when the user declines', async () => {
     const { svc, prompts } = makeService({ confirmDiscard: async () => false }); // user says "don't discard"
     await svc.NewSolution('/work/a');
-    svc.ActiveSolution!.AddMember('./x', 'architecture'); // now dirty
+    svc.ActiveSolution!.AddMember('./x', 'application'); // now dirty
     const first = svc.ActiveSolution;
     await svc.NewSolution('/work/b'); // should be blocked by the declined discard
     assert.equal(prompts.asked, 1); // the ConfirmAsk fired through IPromptService
@@ -331,7 +331,7 @@ test('RestoreSession reopens an existing default solution without overwriting it
             kind: 'todl-solution',
             version: 1,
             name: 'Default Solution',
-            members: [{ path: './api', type: 'architecture' }],
+            members: [{ path: './api', type: 'application' }],
             settings: {},
         }),
     );
@@ -549,7 +549,7 @@ test('BuildVantage: global + saving solution (+ member project scopes); Solution
     assert.equal(bare!.ProjectShared, undefined);
 
     await svc.NewSolution('/work/v');
-    const member = svc.ActiveSolution!.AddMember('./api', 'architecture');
+    const member = svc.ActiveSolution!.AddMember('./api', 'application');
     member.Storage = new FakeStorage('/work/v/api');
     const v = await svc.BuildVantage(global, member);
     assert.equal(v!.Solution!.Scope, BagScope.Solution);

@@ -34,7 +34,7 @@ describe("NodeProjectSystemComposer", () =>
     test("registers an html-bundle build system applicable to architecture projects", () =>
     {
         const registry = NodeCompositionFixture.Composed().getRequired(BuildSystemRegistryKey);
-        const project = { type: ProjectType.Architecture, name: NodeCompositionFixture.ProjectName } as never;
+        const project = { type: ProjectType.App, name: NodeCompositionFixture.ProjectName } as never;
 
         assert.equal(registry.For(project).some((s) => s.Id === NodeCompositionFixture.HtmlBundleId), true);
     });

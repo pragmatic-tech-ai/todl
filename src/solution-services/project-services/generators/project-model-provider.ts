@@ -58,9 +58,9 @@ export class ProjectModelProvider implements IProjectModelProvider
     public async ResolveClosure(): Promise<{ members: readonly ResolvedClosureMember[]; problems: readonly string[] }>
     {
         const bindings: ProjectBaseModelBindings = {
-            ...(this.manifest.metaModels !== undefined ? { metaModels: this.manifest.metaModels } : {}),
+            ...(this.manifest.ontologies !== undefined ? { ontologies: this.manifest.ontologies } : {}),
             ...(this.manifest.libraries !== undefined ? { libraries: this.manifest.libraries } : {}),
-            ...(this.manifest.architectures !== undefined ? { architectures: this.manifest.architectures } : {}),
+            ...(this.manifest.applications !== undefined ? { applications: this.manifest.applications } : {}),
         };
         return RecursiveProjectReferencesResolver.ResolveClosure(this.source, bindings);
     }
@@ -118,7 +118,7 @@ export class ProjectModelProvider implements IProjectModelProvider
     {
         switch (this.manifest.type)
         {
-            case ProjectType.MetaModel:
+            case ProjectType.Ontology:
             case ProjectType.Library:
                 return TodlProjectSourceFiles.CollectTaxonomy(this.project);
             default:
@@ -131,17 +131,17 @@ export class ProjectModelProvider implements IProjectModelProvider
     private static DependencyRefs(manifest: ProjectManifest): PackageRef[]
     {
         const refs: PackageRef[] = [];
-        for (const meta of manifest.metaModels ?? [])
+        for (const meta of manifest.ontologies ?? [])
         {
-            refs.push({ kind: PackageKind.MetaModel, id: meta.id, version: meta.version });
+            refs.push({ kind: PackageKind.Ontology, id: meta.id, version: meta.version });
         }
         for (const library of manifest.libraries ?? [])
         {
             refs.push({ kind: PackageKind.Library, id: library.id, version: library.version });
         }
-        for (const architecture of manifest.architectures ?? [])
+        for (const architecture of manifest.applications ?? [])
         {
-            refs.push({ kind: PackageKind.Architecture, id: architecture.id, version: architecture.version });
+            refs.push({ kind: PackageKind.App, id: architecture.id, version: architecture.version });
         }
         return refs;
     }

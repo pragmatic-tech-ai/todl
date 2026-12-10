@@ -174,9 +174,9 @@ export class ProjectLifecycle
 
     private HasBindings(bindings: ProjectBaseModelBindings): boolean
     {
-        return (bindings.metaModels?.length ?? 0) > 0
+        return (bindings.ontologies?.length ?? 0) > 0
             || (bindings.libraries?.length ?? 0) > 0
-            || (bindings.architectures?.length ?? 0) > 0
+            || (bindings.applications?.length ?? 0) > 0
     }
 
     public async OpenProjectAt(folder: string): Promise<OpenOutcome>

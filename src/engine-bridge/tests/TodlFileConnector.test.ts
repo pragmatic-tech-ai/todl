@@ -202,7 +202,7 @@ class ConnectorFx
             assert.ok(out.ok, JSON.stringify(out.errors));
             store.Add(PackageManifestBridge.toResolved(out.package!));
             bases.push(out.package!.fullDocument);
-            dependencies.push({ kind: PackageKind.Architecture, id: source.Model, version: ConnectorFx.Version });
+            dependencies.push({ kind: PackageKind.App, id: source.Model, version: ConnectorFx.Version });
         }
         const domain = new Domain(store);
         await domain.load({ model: sources[sources.length - 1]!.Model, version: ConnectorFx.Version });

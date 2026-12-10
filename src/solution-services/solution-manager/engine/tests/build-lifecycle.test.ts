@@ -280,7 +280,7 @@ describe("build lifecycle (build → presentation → publish → resolve)", () 
 
         // The published package resolves back through a RegistrySource (the terminal source
         // of the resolution chain), own-only document + no recorded deps for a meta-model.
-        const resolved = await harness.Source().TryGet({ kind: PackageKind.MetaModel, id: meta.Id, version: "0.1.0" });
+        const resolved = await harness.Source().TryGet({ kind: PackageKind.Ontology, id: meta.Id, version: "0.1.0" });
         assert.notEqual(resolved, undefined);
         assert.ok(resolved!.Document.nodes.length > 0);
         assert.deepEqual(resolved!.Dependencies, []);

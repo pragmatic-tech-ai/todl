@@ -12,7 +12,7 @@ import { META_MODEL_CLAUDE_ROOT, META_MODEL_GUIDE, META_MODEL_NEW_CONCEPT } from
 export class MetaModelProjectFactory extends ProducerProjectFactory
 {
     public static readonly Key = new ServiceKey<MetaModelProjectFactory>('MetaModelProjectFactory')
-    public static readonly ProjectType = 'meta-model'
+    public static readonly ProjectType = 'ontology'
 
     public readonly typeId = MetaModelProjectFactory.ProjectType
     public readonly title = 'Meta-model Project'

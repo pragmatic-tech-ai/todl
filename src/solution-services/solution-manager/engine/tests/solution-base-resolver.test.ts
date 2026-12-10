@@ -73,21 +73,21 @@ class Fixtures
     // succeeds (mirrors ProjectModelProvider's own widgetProject() test fixture).
     static MetaModelFiles(id: string, version: string, concept: string): Record<string, string>
     {
-        const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: version }
+        const manifest: ProjectManifest = { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: version }
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
             [Fixtures.ModelFileName]: `namespace ${Fixtures.MetaModelNamespace} { concept ${concept} { } }`,
         }
     }
 
-    // A library member's files: project.plexus binding metaModels:[{id,version}] + one
+    // A library member's files: project.plexus binding ontologies:[{id,version}] + one
     // .todl declaring a concept that extends the bound meta-model's concept by qualified
     // name — so a successful compile proves the base actually resolved.
     static LibraryFiles(id: string, metaModelId: string, metaModelVersion: string, term: string, baseConcept: string): Record<string, string>
     {
         const manifest: ProjectManifest = {
             type: ProjectType.Library, name: id, version: 1, id, packageVersion: '1.0.0',
-            metaModels: [{ id: metaModelId, version: metaModelVersion }],
+            ontologies: [{ id: metaModelId, version: metaModelVersion }],
         }
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
@@ -99,7 +99,7 @@ class Fixtures
     // declares a `libraries:` binding and the .todl extends the base library's own concept
     // by qualified name (namespace `lib_<baseLibraryId>`) — proves a two-hop live chain
     // (library -> library -> meta-model) resolves, and gives Invalidate('mm') a transitive
-    // dependent one hop further out than a direct metaModels binding.
+    // dependent one hop further out than a direct ontologies binding.
     static LibraryOnLibraryFiles(id: string, baseLibraryId: string, baseLibraryVersion: string, term: string, baseConcept: string): Record<string, string>
     {
         const manifest: ProjectManifest = {
@@ -117,7 +117,7 @@ class Fixtures
     // — for asserting a failed live compile still falls back to the published copy.
     static BrokenMetaModelFiles(id: string, version: string): Record<string, string>
     {
-        const manifest: ProjectManifest = { type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: version }
+        const manifest: ProjectManifest = { type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: version }
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
             [Fixtures.ModelFileName]: `namespace ${Fixtures.MetaModelNamespace} { concept ??? broken !!! }`,
@@ -136,8 +136,8 @@ class Fixtures
     static CollidingMetaModelFiles(id: string, version: string, baseId: string, baseVersion: string, concept: string): Record<string, string>
     {
         const manifest: ProjectManifest = {
-            type: ProjectType.MetaModel, name: id, version: 1, id, packageVersion: version,
-            metaModels: [{ id: baseId, version: baseVersion }],
+            type: ProjectType.Ontology, name: id, version: 1, id, packageVersion: version,
+            ontologies: [{ id: baseId, version: baseVersion }],
         }
         return {
             [PROJECT_MANIFEST_FILENAME]: JSON.stringify(manifest),
@@ -181,7 +181,7 @@ test('a live open producer member resolves as a base, preferred over a published
 {
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
         ]),
         Fixtures.Published({ 'mm@1.0.0': Fixtures.SomeSourced() }), // stale published package of the same id
     )
@@ -211,7 +211,7 @@ test('a non-producer (architecture) member with a colliding id never shadows the
         Fixtures.Manager([
             // `id: 'arch'` deliberately collides with the requested ref — the type
             // guard (not an id mismatch) must be what excludes this member.
-            { id: 'arch', type: 'architecture', storage: Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify({ type: 'architecture', name: 'arch', id: 'arch', version: 1 }) }) },
+            { id: 'arch', type: 'application', storage: Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify({ type: 'application', name: 'arch', id: 'arch', version: 1 }) }) },
         ]),
         Fixtures.Published({ 'arch@1.0.0': published }),
     )
@@ -223,7 +223,7 @@ test('a non-producer (architecture) member with a colliding id never shadows the
 test('an unresolved member (Storage undefined) is skipped, not compiled', async () =>
 {
     const provider = Fixtures.Provider(
-        Fixtures.Manager([{ id: 'mm', type: 'meta-model', storage: undefined }]),
+        Fixtures.Manager([{ id: 'mm', type: 'ontology', storage: undefined }]),
         Fixtures.Published({}),
     )
     const resolver = new SolutionBaseResolver(provider)
@@ -235,7 +235,7 @@ test('a member bound to another open member resolves transitively', async () =>
 {
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
             { id: 'lib', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget')) },
         ]),
         Fixtures.Published({}),
@@ -243,7 +243,7 @@ test('a member bound to another open member resolves transitively', async () =>
     const resolver = new SolutionBaseResolver(provider)
 
     // lib's own base binding on mm resolves through this SAME resolver instance
-    // (TryGet('lib') -> compile lib -> resolve its metaModels binding -> TryGet('mm')),
+    // (TryGet('lib') -> compile lib -> resolve its ontologies binding -> TryGet('mm')),
     // so a successful, defined compile proves the transitive live resolution worked.
     const got = await resolver.TryGet({ id: 'lib', version: '1.0.0' } as PackageRef)
 
@@ -270,7 +270,7 @@ test('a second TryGet for the same member returns the cached compile (no recompi
 {
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
         ]),
         Fixtures.Published({}),
     )
@@ -289,10 +289,10 @@ test('Invalidate drops only the member and its transitive dependents', async () 
 {
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
             { id: 'lib', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget')) },
             { id: 'archConsumer', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryOnLibraryFiles('archConsumer', 'lib', '1.0.0', 'Sprocket', 'Gadget')) },
-            { id: 'other', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('other', '1.0.0', 'Unrelated')) },
+            { id: 'other', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('other', '1.0.0', 'Unrelated')) },
         ]),
         Fixtures.Published({}),
     )
@@ -320,9 +320,9 @@ test('Invalidate raises StaleMemberIds with exactly the evicted id set', async (
 {
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
             { id: 'lib', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget')) },
-            { id: 'other', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('other', '1.0.0', 'Unrelated')) },
+            { id: 'other', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('other', '1.0.0', 'Unrelated')) },
         ]),
         Fixtures.Published({}),
     )
@@ -345,7 +345,7 @@ test('ResolveBasesFor prefers an open producer and tags its nodes with an OpenPr
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget'))
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) },
         ]),
         Fixtures.Published({ 'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'acme.StaleWidget' }]) }),
     )
@@ -361,7 +361,7 @@ test('ResolveBasesFor falls back to published and tags Package origin, recursing
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget'))
     const provider = Fixtures.Provider(
         Fixtures.Manager([]),   // no open producer
-        Fixtures.Published({ 'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'acme.Widget' }], [{ kind: 'meta-model', id: 'core', version: '2.0.0' }]),
+        Fixtures.Published({ 'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'acme.Widget' }], [{ kind: 'ontology', id: 'core', version: '2.0.0' }]),
                              'core@2.0.0': Fixtures.PublishedDoc([{ id: 'acme.Base' }]) }),
     )
     const resolver = new SolutionBaseResolver(provider)
@@ -385,7 +385,7 @@ test('ResolveBasesFor reports a version mismatch against an open producer', asyn
 {
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '2.0.0', 'Gadget', 'Widget')) // wants @2.0.0
     const provider = Fixtures.Provider(
-        Fixtures.Manager([{ id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) }]), // is @1.0.0
+        Fixtures.Manager([{ id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'Widget')) }]), // is @1.0.0
         Fixtures.Published({}),
     )
     const resolver = new SolutionBaseResolver(provider)
@@ -416,7 +416,7 @@ test('ResolveBasesFor surfaces live compile errors but still falls back to the p
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'Gadget', 'Widget'))
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.BrokenMetaModelFiles('mm', '1.0.0')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.BrokenMetaModelFiles('mm', '1.0.0')) },
         ]),
         Fixtures.Published({ 'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'acme.Widget' }]) }),
     )
@@ -434,7 +434,7 @@ test('ResolveBasesFor catches a live compile that throws and still falls back to
             // 'mm' binds published-only 'core' as its own base, and declares an OWN
             // concept "Widget" — the same qualified id (acme.Widget) as 'core's node — so mm's live
             // compile throws when checked against the resolved base closure.
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.CollidingMetaModelFiles('mm', '1.0.0', 'core', '1.0.0', 'Widget')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.CollidingMetaModelFiles('mm', '1.0.0', 'core', '1.0.0', 'Widget')) },
         ]),
         Fixtures.Published({
             'core@1.0.0': Fixtures.PublishedDoc([{ id: 'acme.Widget' }]),
@@ -452,7 +452,7 @@ test('ResolveBasesFor catches a live compile that throws and still falls back to
 test('ReferencedPublishedRefs returns the transitive published id@version closure', async () => {
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'G', 'W'))
     const provider = Fixtures.Provider(Fixtures.Manager([]), Fixtures.Published({
-        'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'W' }], [{ kind: 'meta-model', id: 'core', version: '2.0.0' }]),
+        'mm@1.0.0': Fixtures.PublishedDoc([{ id: 'W' }], [{ kind: 'ontology', id: 'core', version: '2.0.0' }]),
         'core@2.0.0': Fixtures.PublishedDoc([{ id: 'B' }]),
     }))
     const resolver = new SolutionBaseResolver(provider)
@@ -469,17 +469,17 @@ test('ReferencedPublishedRefs records an absent ref own key then stops', async (
 })
 
 test('WorkspaceProducers lists open producers of a kind, skipping versionless ones', async () => {
-    const versionlessManifest = { type: 'meta-model', name: 'mmNoVersion', version: 1, id: 'mmNoVersion' } // packageVersion absent
+    const versionlessManifest = { type: 'ontology', name: 'mmNoVersion', version: 1, id: 'mmNoVersion' } // packageVersion absent
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'mm', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'W')) },
+            { id: 'mm', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'W')) },
             { id: 'lib', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('lib', 'mm', '1.0.0', 'G', 'W')) },
-            { id: 'mmNoVersion', type: 'meta-model', storage: Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify(versionlessManifest) }) },
+            { id: 'mmNoVersion', type: 'ontology', storage: Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify(versionlessManifest) }) },
         ]),
         Fixtures.Published({}),
     )
     const resolver = new SolutionBaseResolver(provider)
-    const mm = await resolver.WorkspaceProducers(ProjectType.MetaModel)
+    const mm = await resolver.WorkspaceProducers(ProjectType.Ontology)
     // The versionless member is skipped — only 'mm' (which has a packageVersion) is listed.
     assert.deepEqual(mm, [{ id: 'mm', version: '1.0.0' }])
 })
@@ -488,7 +488,7 @@ test('ProducedIdOf returns a producer id and undefined for a non-producer', asyn
     const provider = Fixtures.Provider(Fixtures.Manager([]), Fixtures.Published({}))
     const resolver = new SolutionBaseResolver(provider)
     const mmStorage = Fixtures.Storage(Fixtures.MetaModelFiles('mm', '1.0.0', 'W'))
-    const archStorage = Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify({ type: 'architecture', name: 'a', id: 'a', version: 1 }) })
+    const archStorage = Fixtures.Storage({ [PROJECT_MANIFEST_FILENAME]: JSON.stringify({ type: 'application', name: 'a', id: 'a', version: 1 }) })
     assert.equal(await resolver.ProducedIdOf(mmStorage), 'mm')
     assert.equal(await resolver.ProducedIdOf(archStorage), undefined)
 })
@@ -499,7 +499,7 @@ test('ResolveBasesFor surfaces an open producer\'s transitive live bases (two-le
     const consumer = Fixtures.Storage(Fixtures.LibraryFiles('c', 'L', '1.0.0', 'C', 'Gadget'))
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'M', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('M', '1.0.0', 'Widget')) },
+            { id: 'M', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('M', '1.0.0', 'Widget')) },
             { id: 'L', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('L', 'M', '1.0.0', 'Gadget', 'Widget')) },
         ]),
         Fixtures.Published({}),
@@ -522,7 +522,7 @@ test('ResolveBasesFor resolves a live diamond once (no duplicate, no cyclic prob
     const consumer = Fixtures.Storage(Fixtures.TwoLibraryConsumer('c', 'A', 'B'))
     const provider = Fixtures.Provider(
         Fixtures.Manager([
-            { id: 'D', type: 'meta-model', storage: Fixtures.Storage(Fixtures.MetaModelFiles('D', '1.0.0', 'Dnode')) },
+            { id: 'D', type: 'ontology', storage: Fixtures.Storage(Fixtures.MetaModelFiles('D', '1.0.0', 'Dnode')) },
             { id: 'A', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('A', 'D', '1.0.0', 'Anode', 'Dnode')) },
             { id: 'B', type: 'library', storage: Fixtures.Storage(Fixtures.LibraryFiles('B', 'D', '1.0.0', 'Bnode', 'Dnode')) },
         ]),
@@ -542,7 +542,7 @@ test('ResolveBasesFor resolves a live diamond once (no duplicate, no cyclic prob
 
 test('ResolveBasesFor: an open library sharing a published base with the consumer is not starved (shared seenPub)', async () =>
 {
-    // consumer binds published meta-model mm (metaModels) AND open library evelyn
+    // consumer binds published meta-model mm (ontologies) AND open library evelyn
     // (libraries); evelyn ALSO binds published mm and extends its concept. mm is
     // published-only. Before the fix the consumer's own mm binding consumed the one
     // shared seenPub key first, so evelyn's recursive resolve hit seenPub.has(mm) and
@@ -552,7 +552,7 @@ test('ResolveBasesFor: an open library sharing a published base with the consume
     const consumer = Fixtures.Storage({
         [PROJECT_MANIFEST_FILENAME]: JSON.stringify({
             type: ProjectType.Library, name: 'consumer', version: 1, id: 'consumer',
-            metaModels: [{ id: 'mm', version: '1.0.0' }],
+            ontologies: [{ id: 'mm', version: '1.0.0' }],
             libraries: [{ id: 'evelyn', version: '1.0.0' }],
         }),
         'model.todl': 'namespace lib_consumer { concept Con { } }',

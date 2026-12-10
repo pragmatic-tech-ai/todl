@@ -177,7 +177,7 @@ class Fixture
         const pkg = { fullDocument: doc } as unknown as CompiledPackage;
         return {
             Project: project,
-            Manifest: { type: ProjectType.Architecture, name: "Customers", version: 1 },
+            Manifest: { type: ProjectType.App, name: "Customers", version: 1 },
             Model: new FakeModelProvider({ package: pkg, errors: [] }),
             Concept: concept,
         };

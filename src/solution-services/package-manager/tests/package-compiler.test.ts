@@ -55,7 +55,7 @@ test("compiles a meta-model into the npm package layout", async () => {
   for (const f of ["package.json", "model.json", "index.js", "index.d.ts"]) assert.ok(sink.files.has(f), `wrote ${f}`);
   assert.ok([...sink.files.keys()].some((p) => p.startsWith("src/")), "wrote src/");
   const pkg = JSON.parse(sink.files.get("package.json") as string);
-  assert.deepEqual(pkg.todl, { kind: "meta-model", id: "todl-test-tech-architecture" });
+  assert.deepEqual(pkg.todl, { kind: "ontology", id: "todl-test-tech-architecture" });
   assert.match(sink.files.get("index.js") as string, /export const document =/);
   assert.ok(result.package, "returns the in-memory package");
 });
@@ -111,7 +111,7 @@ test("a failing compile writes nothing and returns errors", async () => {
 });
 
 test("refuses to compile a project with no publishable id", async () => {
-  const idless = parseManifest(JSON.stringify({ type: "architecture", name: "todl-test-arch", version: 1 }));
+  const idless = parseManifest(JSON.stringify({ type: "application", name: "todl-test-arch", version: 1 }));
   const project: Project = { directory: "/x", manifest: idless, sources: [], resources: [] };
   const compiler = new PackageCompiler(emptyBackends(), { reader: reader(project), createSink: () => new MemorySink() });
   await assert.rejects(compiler.compile("/x"), /no id to publish/);

@@ -13,12 +13,12 @@ import type { CompiledPackage } from "../../../../publish/publish.js";
 
 function metaModelManifest(): ProjectManifest
 {
-    return { type: ProjectType.MetaModel, name: "demo-mm", version: 1, id: "demo-mm" };
+    return { type: ProjectType.Ontology, name: "demo-mm", version: 1, id: "demo-mm" };
 }
 
 function architectureManifest(): ProjectManifest
 {
-    return { type: ProjectType.Architecture, name: "demo-arch", version: 1 };
+    return { type: ProjectType.App, name: "demo-arch", version: 1 };
 }
 
 function contextWith(pkg: CompiledPackage, manifest: ProjectManifest): TodlBuildContext

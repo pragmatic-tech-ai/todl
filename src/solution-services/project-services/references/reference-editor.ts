@@ -23,14 +23,14 @@ export interface RefChoiceDTO
 // The declared meta-model / library references of a project manifest, as plain DTOs.
 export interface ReferenceManifest
 {
-    readonly metaModels: readonly RefChoiceDTO[]
+    readonly ontologies: readonly RefChoiceDTO[]
     readonly libraries: readonly RefChoiceDTO[]
 }
 
 // The references to persist. An omitted list is left untouched in the manifest.
 export interface ReferenceBindingsInput
 {
-    readonly metaModels?: readonly RefChoiceDTO[]
+    readonly ontologies?: readonly RefChoiceDTO[]
     readonly libraries?: readonly RefChoiceDTO[]
 }
 
@@ -60,7 +60,7 @@ export class ReferenceEditor
     {
         const manifest = parseManifest(await this.storage.ReadText(PROJECT_MANIFEST_FILENAME))
         return {
-            metaModels: ReferenceEditor.plain(manifest.metaModels),
+            ontologies: ReferenceEditor.plain(manifest.ontologies),
             libraries: ReferenceEditor.plain(manifest.libraries),
         }
     }
@@ -69,7 +69,7 @@ export class ReferenceEditor
     {
         // Parse as a loose record so every other manifest field is preserved verbatim.
         const raw = JSON.parse(await this.storage.ReadText(PROJECT_MANIFEST_FILENAME)) as Record<string, unknown>
-        if (bindings.metaModels !== undefined) raw.metaModels = ReferenceEditor.plain(bindings.metaModels)
+        if (bindings.ontologies !== undefined) raw.ontologies = ReferenceEditor.plain(bindings.ontologies)
         if (bindings.libraries !== undefined) raw.libraries = ReferenceEditor.plain(bindings.libraries)
         await this.storage.WriteText(PROJECT_MANIFEST_FILENAME, JSON.stringify(raw, null, 2))
         const id = await this.resolver.ConsumerIdOf(this.storage)
@@ -93,7 +93,7 @@ export class ReferenceEditor
     public async AvailableReferencesFor(kind: ProjectType): Promise<readonly RefChoiceDTO[]>
     {
         const manifest = await this.ReadManifest()
-        const declared = kind === ProjectType.Library ? manifest.libraries : manifest.metaModels
+        const declared = kind === ProjectType.Library ? manifest.libraries : manifest.ontologies
         const declaredIds = new Set(declared.map((r) => r.id))
         const candidates = [...await this.catalog(kind), ...await this.producers(kind)]
         const out: RefChoiceDTO[] = []

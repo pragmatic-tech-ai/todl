@@ -32,7 +32,7 @@ class Fixture
 
     public static Manifest(): ProjectManifest
     {
-        return { type: ProjectType.Architecture, name: "Test Architecture", version: 1, id: "test-architecture", packageVersion: "0.1.0" };
+        return { type: ProjectType.App, name: "Test Architecture", version: 1, id: "test-architecture", packageVersion: "0.1.0" };
     }
 
     public static async Open(provider: ServiceProvider, project: FakeStorage): Promise<void>

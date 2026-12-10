@@ -75,7 +75,7 @@ describe("compilePackage", () => {
 
   test("against a base: document excludes base nodes and records dependencies", () => {
     const base = toJSON(check([BASE]).model);
-    const deps = [{ kind: PackageKind.MetaModel, id: "ea", version: "1.0.0" }];
+    const deps = [{ kind: PackageKind.Ontology, id: "ea", version: "1.0.0" }];
     const out = compilePackage([base], [LIB], { id: "lib", version: "0.1.0" }, deps);
     assert.ok(out.ok && out.package);
     const pkg = out.package!;

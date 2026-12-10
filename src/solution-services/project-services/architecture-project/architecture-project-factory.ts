@@ -21,7 +21,7 @@ import { AppViewModelGenerator } from '../generators/app-view-model-generator.js
 // architecture model, validated live against the project's BOUND bases — a meta-model
 // AND a set of libraries — by the shared base-aware validation (which reads the
 // manifest's metaModel + libraries via resolveBases). Architecture composes bases
-// (meta-models, libraries, and other architectures) and is packaged through the
+// (meta-models, libraries, and other applications) and is packaged through the
 // build-system pipeline (NpmPackageBuildSystem); it is not wired to the legacy factory
 // publish path.
 //
@@ -34,16 +34,16 @@ interface ArchitectureManifest extends ProjectManifestEnvelope
 {
     id?: string                                             // publishable package id (slug of name)
     packageVersion?: string                                 // published version of this architecture package
-    metaModels?: readonly PublishedBaseModelReference[]      // the meta-models this architecture conforms to
+    ontologies?: readonly PublishedBaseModelReference[]      // the meta-models this architecture conforms to
     libraries?: readonly PublishedBaseModelReference[]       // the technology libraries it draws on
-    architectures?: readonly PublishedBaseModelReference[]   // other architectures this one composes
+    applications?: readonly PublishedBaseModelReference[]   // other applications this one composes
     diagrams?: { [path: string]: { viewpoints: string[] } }   // per-diagram viewpoint selection
 }
 
 export class ArchitectureProjectFactory extends TodlProjectFactory implements IVersionedProjectFactory
 {
     public static readonly Key = new ServiceKey<ArchitectureProjectFactory>('ArchitectureProjectFactory')
-    public static readonly ProjectType = 'architecture'
+    public static readonly ProjectType = 'application'
     private static readonly DefaultPackageVersion = '0.1.0'
 
     public readonly typeId = ArchitectureProjectFactory.ProjectType
@@ -69,19 +69,19 @@ export class ArchitectureProjectFactory extends TodlProjectFactory implements IV
             type: ArchitectureProjectFactory.ProjectType, name, version: 1,
             id: ArchitectureProjectFactory.slugify(name),
             packageVersion: ArchitectureProjectFactory.DefaultPackageVersion,
-            ...(bindings?.metaModels !== undefined && bindings.metaModels.length > 0
-                ? { metaModels: bindings.metaModels } : {}),
+            ...(bindings?.ontologies !== undefined && bindings.ontologies.length > 0
+                ? { ontologies: bindings.ontologies } : {}),
             ...(bindings?.libraries !== undefined && bindings.libraries.length > 0
                 ? { libraries: bindings.libraries } : {}),
-            ...(bindings?.architectures !== undefined && bindings.architectures.length > 0
-                ? { architectures: bindings.architectures } : {}),
+            ...(bindings?.applications !== undefined && bindings.applications.length > 0
+                ? { applications: bindings.applications } : {}),
         }
         return manifest
     }
 
     private static slugify(name: string): string
     {
-        return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'architecture'
+        return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app'
     }
 
     // IVersionedProjectFactory: the package version a build stamps on the architecture package (and a

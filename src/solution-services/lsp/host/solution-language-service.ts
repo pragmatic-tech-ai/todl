@@ -945,7 +945,7 @@ export class SolutionLanguageService extends ServiceBase implements ILanguageSer
     // and the published base documents it depends on (publishedBases). A dependency is
     // LOCAL when some open member produces its id (→ baseIds, so its nodes get an origin
     // on their source member storage); otherwise it resolves as a published package
-    // through the resolver (→ publishedBases). Only metaModels / libraries bindings are
+    // through the resolver (→ publishedBases). Only ontologies / libraries bindings are
     // classified — an architecture binding is never a producer, so it is not a base here.
     private async AssembleMembers(): Promise<SolutionGraphMember[]>
     {
@@ -1148,16 +1148,16 @@ export class SolutionLanguageService extends ServiceBase implements ILanguageSer
     // not. Drives both the local-producer classification and the samples/ source exclusion.
     private static IsProducerType(type: ProjectType): boolean
     {
-        return type === ProjectType.MetaModel || type === ProjectType.Library;
+        return type === ProjectType.Ontology || type === ProjectType.Library;
     }
 
     // A member's base dependencies tagged with the package kind each was declared under
-    // (metaModels → MetaModel, libraries → Library) — the same classification the
+    // (ontologies → MetaModel, libraries → Library) — the same classification the
     // resolver's baseIdsOf graph uses, so local-vs-published matches the compile path.
     private static DepsOf(manifest: ProjectManifest): { ref: DependencyRef; kind: PackageKind }[]
     {
         const deps: { ref: DependencyRef; kind: PackageKind }[] = [];
-        for (const ref of manifest.metaModels ?? []) deps.push({ ref, kind: PackageKind.MetaModel });
+        for (const ref of manifest.ontologies ?? []) deps.push({ ref, kind: PackageKind.Ontology });
         for (const ref of manifest.libraries ?? []) deps.push({ ref, kind: PackageKind.Library });
         return deps;
     }

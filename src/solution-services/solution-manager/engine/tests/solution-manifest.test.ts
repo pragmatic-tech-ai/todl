@@ -4,7 +4,7 @@ import { SolutionManifest } from '../solution-manifest.js'
 
 const SAMPLE = JSON.stringify({
     kind: 'todl-solution', version: 1, name: 'My Solution',
-    members: [{ path: './api', type: 'architecture' }, { path: '../lib', type: 'library' }],
+    members: [{ path: './api', type: 'application' }, { path: '../lib', type: 'library' }],
     settings: { 'npm-registry': { registry: 'https://x', org: 'acme' } },
     bags: { 'npm-connection': { gh: { DisplayName: 'GitHub' } } },
 })
@@ -14,7 +14,7 @@ test('parse exposes name/members/settings', () => {
     assert.equal(m.name, 'My Solution')
     assert.equal(m.members.length, 2)
     assert.equal(m.members[0]!.path, './api')
-    assert.equal(m.members[0]!.type, 'architecture')
+    assert.equal(m.members[0]!.type, 'application')
     assert.deepEqual(m.settings['npm-registry'], { registry: 'https://x', org: 'acme' })
 })
 
@@ -43,7 +43,7 @@ test('future major version is rejected', () => {
 test('paths normalize to POSIX on stringify (no backslashes)', () => {
     const m = SolutionManifest.parse(JSON.stringify({
         kind: 'todl-solution', version: 1, name: 'S',
-        members: [{ path: '.\\api\\sub', type: 'architecture' }], settings: {},
+        members: [{ path: '.\\api\\sub', type: 'application' }], settings: {},
     }))
     assert.match(m.stringify(), /api\/sub/)
     assert.doesNotMatch(m.stringify(), /\\\\/)
