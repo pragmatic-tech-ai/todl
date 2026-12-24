@@ -59,7 +59,7 @@ export class CompileFoundation
     const ids = CompileFoundation.SystemIds();
     return document.edges.some((e) => !ids.has(e.from) && ids.has(e.to))
       || document.nodes.some((n) => !ids.has(n.id)
-        && ((n.type !== null && ids.has(n.type)) || (n.class !== null && ids.has(n.class)) || n.fields.some((f) => ids.has(f.type))));
+        && ((n.type !== null && ids.has(n.type)) || (n.class !== null && ids.has(n.class)) || (n.fields ?? []).some((f) => ids.has(f.type))));
   }
 
   /**

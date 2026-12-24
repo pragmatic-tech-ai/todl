@@ -134,7 +134,7 @@ class ReferenceSchema
         for (const node of nodes)
         {
             if (node.metaKind !== ReferenceSchema.ConceptKind) continue;
-            for (const field of node.fields)
+            for (const field of node.fields ?? [])
             {
                 if (this.concepts.has(field.type)) this.Add(node.id, field.name, field.type);
             }

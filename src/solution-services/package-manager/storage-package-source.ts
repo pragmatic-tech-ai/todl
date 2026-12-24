@@ -14,6 +14,7 @@ import { SystemPackage } from "./system-package.js";
 import { ManifestWriter } from "../../manifest/manifest-writer.js";
 import { PackageManifestBridge } from "./package-manifest-bridge.js";
 import { type PackageDocument } from "../../publish/publish.js";
+import { asTodlDocument } from "../../compiler-services/emit/json.js";
 import { CompileFoundation } from "../../compiler-services/stdlib/compile-foundation.js";
 import { MessageTemplate } from "../../compiler-services/diagnostics/message-template.js";
 
@@ -83,7 +84,9 @@ export class StoragePackageSource implements PackageSource, IPackageDocumentSour
         {
             return undefined;
         }
-        return JSON.parse(text) as PackageDocument;
+        // Validate at the ingest boundary: an untrusted model.json that is not a well-formed TodlDocument
+        // (e.g. a malformed `{}`) is rejected here, not later as an undefined `.some` in the compiler.
+        return asTodlDocument(JSON.parse(text), StoragePackageSource.modelPath(model, version)) as PackageDocument;
     }
 
     // The ids resolve seeds but must not emit as the package's own: every dependency node and every system node the
