@@ -27,15 +27,24 @@ test("asTodlDocument rejects non-object, non-array nodes/edges, and names the so
   assert.throws(() => asTodlDocument({ nodes: [], edges: 1 }, "src"), /"edges" is not an array/);
 });
 
-test("asTodlDocument rejects a node without a fields array and a non-object edge", () => {
-  assert.throws(() => asTodlDocument({ nodes: [{ id: "n" }], edges: [] }, "src"), /node 0 has no "fields" array/);
+test("asTodlDocument ACCEPTS a node without a fields array (fields is optional), rejects a non-array fields and a non-object edge/node", () => {
+  // A minimal node carries no `fields` — a valid document the plain wire form emits (e.g. an instance
+  // node, or an externally-authored package). It must round-trip unchanged, so the gate accepts it.
+  const minimal = { nodes: [{ id: "n" }], edges: [] };
+  assert.equal(asTodlDocument(minimal, "src"), minimal);
+  // A `fields` that is present but not an array is still a malformed node.
+  assert.throws(() => asTodlDocument({ nodes: [{ id: "n", fields: {} }], edges: [] }, "src"), /node 0 has a "fields" that is not an array/);
+  assert.throws(() => asTodlDocument({ nodes: [null], edges: [] }, "src"), /node 0 is not an object/);
   assert.throws(() => asTodlDocument({ nodes: [], edges: [null] }, "src"), /edge 0 is not an object/);
 });
 
-test("regression: the malformed document that crashed ReferencesSystem is rejected before it is used", () => {
+test("regression: the malformed document that crashed ReferencesSystem is rejected, and a fields-less node no longer crashes it", () => {
   // Before the fix a bare `{}` was cast to TodlDocument and crashed later on `document.edges.some`.
   assert.throws(() => CompileFoundation.ReferencesSystem(asTodlDocument({}, "pkg model.json")), TodlDocumentError);
   // A validated document flows through ReferencesSystem without throwing.
   assert.equal(CompileFoundation.ReferencesSystem(asTodlDocument(empty, "pkg model.json")), false);
   assert.equal(typeof CompileFoundation.ReferencesSystem(asTodlDocument(oneNode, "pkg model.json")), "boolean");
+  // The real regression: a node with NO `fields` (the shape that crashed `n.fields.some`) is handled.
+  const fieldsLess = { nodes: [{ id: "n", type: null, class: null }], edges: [] };
+  assert.equal(CompileFoundation.ReferencesSystem(asTodlDocument(fieldsLess, "pkg model.json")), false);
 });

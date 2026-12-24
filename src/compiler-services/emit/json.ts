@@ -56,7 +56,9 @@ export interface JsonNode
   class: NodeId | null;
   storageId: string | null;
   canonicalId: string | null;
-  fields: FieldDecl[];
+  /** Optional: a node need not declare fields (an instance node, or a minimal/externally-authored
+   *  document, carries none), and the plain wire form omits an empty list. Read it as `node.fields ?? []`. */
+  fields?: FieldDecl[];
   attrs: Record<string, Scalar>;
   debug?: NodeDebug;
 }
@@ -89,12 +91,13 @@ export class TodlDocumentError extends Error
 /**
  * The ingest gate: validate that `value` — an already-JSON-parsed value from an untrusted source
  * (a package's `model.json`, a contributed package's bytes) — is a well-formed {@link TodlDocument},
- * and return it typed. `nodes` and `edges` must be arrays, every node must be an object carrying a
- * `fields` array, and every edge must be an object. A malformed document (e.g. an empty `{}` that
- * violates the type) is rejected HERE, at the boundary where bytes become a TodlDocument, naming
- * `source` — never accepted on an unchecked `as TodlDocument` cast and discovered later as an
- * undefined `.some` deep in the compiler. The returned object is the same `value`, so a superset
- * such as `PackageDocument` keeps its extra fields.
+ * and return it typed. `nodes` and `edges` must be arrays, every node and edge must be an object, and
+ * a node's `fields`, WHEN PRESENT, must be an array (it is optional — a minimal or externally-authored
+ * document carries none, and the plain wire form omits an empty list). A malformed document (e.g. an
+ * empty `{}`, or a `nodes`/`edges` that is not an array) is rejected HERE, at the boundary where bytes
+ * become a TodlDocument, naming `source` — never accepted on an unchecked `as TodlDocument` cast and
+ * discovered later as an undefined `.some` deep in the compiler. The returned object is the same
+ * `value`, so a superset such as `PackageDocument` keeps its extra fields and the bytes round-trip.
  */
 export function asTodlDocument(value: unknown, source: string): TodlDocument
 {
@@ -109,7 +112,8 @@ export function asTodlDocument(value: unknown, source: string): TodlDocument
   {
     const node = record.nodes[i];
     if (typeof node !== "object" || node === null) throw new TodlDocumentError(`${source}: node ${i} is not an object`);
-    if (!Array.isArray((node as Record<string, unknown>).fields)) throw new TodlDocumentError(`${source}: node ${i} has no "fields" array`);
+    const fields = (node as Record<string, unknown>).fields;
+    if (fields !== undefined && !Array.isArray(fields)) throw new TodlDocumentError(`${source}: node ${i} has a "fields" that is not an array`);
   }
   for (let i = 0; i < record.edges.length; i++)
   {

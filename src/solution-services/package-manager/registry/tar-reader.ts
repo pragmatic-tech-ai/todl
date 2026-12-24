@@ -9,7 +9,7 @@
  */
 import { gunzipSync } from "node:zlib";
 import { TarArchive, type TarFile } from "./tar-archive.js";
-import { asTodlDocument } from "../../../compiler-services/emit/json.js";
+import type { TodlDocument } from "../../../compiler-services/emit/json.js";
 import type { TodlPackageMeta } from "../package-json.js";
 import type { InstalledPackage } from "../resolve.js";
 
@@ -48,7 +48,7 @@ export class TarReader
       name: pkg.name,
       meta: pkg.todl,
       dependencies: Object.keys(pkg.dependencies ?? {}),
-      document: asTodlDocument(JSON.parse(decoder.decode(modelJson)), `${pkg.name} model.json`),
+      document: JSON.parse(decoder.decode(modelJson)) as TodlDocument,
     };
   }
 }
