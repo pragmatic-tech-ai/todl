@@ -1,5 +1,6 @@
 import type { IStorage } from "@pragmatic-tech-ai/todl-runtime";
 import type { PackageRef, PackageDocument, PackageResource } from "../../publish/publish.js";
+import { asTodlDocument } from "../../compiler-services/emit/json.js";
 import type { IPackageSource, SourcedPackage } from "./package-source.js";
 
 // A writable package source: TryGet returns the miss/next signal, Put stores.
@@ -24,7 +25,7 @@ export class SolutionCacheSource implements IWritablePackageSource
     {
         const path = SolutionCacheSource.PathOf(reference);
         if (!(await this.storage.Exists(path))) return undefined;
-        const document = JSON.parse(await this.storage.ReadText(path)) as PackageDocument;
+        const document = asTodlDocument(JSON.parse(await this.storage.ReadText(path)), path) as PackageDocument;
         const base = SolutionCacheSource.BaseOf(reference);
         const resources = await SolutionCacheSource.ReadResources(this.storage, base);
         const sourced: SourcedPackage = {

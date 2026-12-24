@@ -2,6 +2,7 @@ import type { IStorage } from "@pragmatic-tech-ai/todl-runtime";
 import type { ProjectManifest } from "../../package-manager/manifest.js";
 import { toPackageJson } from "../../package-manager/package-json.js";
 import type { PackageDocument } from "../../../publish/publish.js";
+import { asTodlDocument } from "../../../compiler-services/emit/json.js";
 import { BuildSystemRegistry } from "../../build-system-core/build-system-registry.js";
 import type { IBuildStorageProvider } from "../../build-system-core/build-storage-provider.js";
 import type { IBuildSystem } from "../../build-system-core/build-system.js";
@@ -156,7 +157,7 @@ export class SolutionBuildManager
         if (flavor === undefined) return;
         const output = await this.storage.OpenOutput(flavor.OutputName, options);
         if (!(await output.Storage.Exists(SolutionBuildManager.ModelFileName))) return;
-        const document = JSON.parse(await output.Storage.ReadText(SolutionBuildManager.ModelFileName)) as PackageDocument;
+        const document = asTodlDocument(JSON.parse(await output.Storage.ReadText(SolutionBuildManager.ModelFileName)), SolutionBuildManager.ModelFileName) as PackageDocument;
         const pkg: SourcedPackage = { Document: { nodes: document.nodes, edges: document.edges }, Dependencies: document.dependencies ?? [] };
         const packageJson = toPackageJson(project.Manifest);
         buildOutput.Add(packageJson.todl.id, packageJson.version, pkg);

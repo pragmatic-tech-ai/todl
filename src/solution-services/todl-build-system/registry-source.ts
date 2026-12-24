@@ -2,6 +2,7 @@ import type { IPackageRegistry } from "../package-manager/engine/package-registr
 import { DEFAULT_SCOPE } from "../package-manager/package-json.js";
 import { TarReader, type TarFile } from "../package-manager/registry/tar-reader.js";
 import type { PackageDocument, PackageRef, PackageResource } from "../../publish/publish.js";
+import { asTodlDocument } from "../../compiler-services/emit/json.js";
 import type { IPackageSource, SourcedPackage } from "./package-source.js";
 
 // The terminal source of the resolution chain (spec §8.2): fetches a compiled package
@@ -35,7 +36,7 @@ export class RegistrySource implements IPackageSource
         const modelBytes = byPath.get(RegistrySource.ModelFile);
         if (modelBytes === undefined || !byPath.has(RegistrySource.PackageJsonFile)) return undefined; // a non-TODL npm package
 
-        const document = JSON.parse(new TextDecoder().decode(modelBytes)) as PackageDocument;
+        const document = asTodlDocument(JSON.parse(new TextDecoder().decode(modelBytes)), `${name}@${reference.version} model.json`) as PackageDocument;
         const resources: PackageResource[] = files
             .filter((f) => f.path.startsWith(RegistrySource.Prefix)
                 && f.path !== RegistrySource.ModelFile

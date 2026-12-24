@@ -6,7 +6,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { TodlDocument } from "../../compiler-services/emit/json.js";
+import { asTodlDocument } from "../../compiler-services/emit/json.js";
 import type { TodlPackageMeta } from "./package-json.js";
 import type { InstalledPackage } from "./resolve.js";
 
@@ -29,7 +29,7 @@ function readPackage(dir: string): InstalledPackage | undefined
     name: pkg.name,
     meta: pkg.todl,
     dependencies: Object.keys(pkg.dependencies ?? {}),
-    document: JSON.parse(readFileSync(modelJson, "utf8")) as TodlDocument,
+    document: asTodlDocument(JSON.parse(readFileSync(modelJson, "utf8")), `${pkg.name} model.json`),
   };
 }
 

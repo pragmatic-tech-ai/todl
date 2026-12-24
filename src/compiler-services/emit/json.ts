@@ -76,6 +76,49 @@ export interface TodlDocument
   edges: JsonEdge[];
 }
 
+/** Raised when untrusted bytes do not carry a well-formed {@link TodlDocument}. */
+export class TodlDocumentError extends Error
+{
+  constructor(message: string)
+  {
+    super(message);
+    this.name = "TodlDocumentError";
+  }
+}
+
+/**
+ * The ingest gate: validate that `value` — an already-JSON-parsed value from an untrusted source
+ * (a package's `model.json`, a contributed package's bytes) — is a well-formed {@link TodlDocument},
+ * and return it typed. `nodes` and `edges` must be arrays, every node must be an object carrying a
+ * `fields` array, and every edge must be an object. A malformed document (e.g. an empty `{}` that
+ * violates the type) is rejected HERE, at the boundary where bytes become a TodlDocument, naming
+ * `source` — never accepted on an unchecked `as TodlDocument` cast and discovered later as an
+ * undefined `.some` deep in the compiler. The returned object is the same `value`, so a superset
+ * such as `PackageDocument` keeps its extra fields.
+ */
+export function asTodlDocument(value: unknown, source: string): TodlDocument
+{
+  if (typeof value !== "object" || value === null)
+  {
+    throw new TodlDocumentError(`${source}: not a TodlDocument object`);
+  }
+  const record = value as Record<string, unknown>;
+  if (!Array.isArray(record.nodes)) throw new TodlDocumentError(`${source}: "nodes" is not an array`);
+  if (!Array.isArray(record.edges)) throw new TodlDocumentError(`${source}: "edges" is not an array`);
+  for (let i = 0; i < record.nodes.length; i++)
+  {
+    const node = record.nodes[i];
+    if (typeof node !== "object" || node === null) throw new TodlDocumentError(`${source}: node ${i} is not an object`);
+    if (!Array.isArray((node as Record<string, unknown>).fields)) throw new TodlDocumentError(`${source}: node ${i} has no "fields" array`);
+  }
+  for (let i = 0; i < record.edges.length; i++)
+  {
+    const edge = record.edges[i];
+    if (typeof edge !== "object" || edge === null) throw new TodlDocumentError(`${source}: edge ${i} is not an object`);
+  }
+  return value as TodlDocument;
+}
+
 /** An entity's readable name: its declared `name`, else its instance `id`
  *  attr, else the node id (which for ontology declarations *is* the name). */
 function nodeName(node: Node): string

@@ -227,6 +227,8 @@ export {
     toJSONOwn,
     fromJSON,
     graphFromJSON,
+    asTodlDocument,
+    TodlDocumentError,
     type TodlDocument,
     type JsonNode,
     type JsonEdge,
