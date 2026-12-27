@@ -65,6 +65,7 @@ class FixedWorkspace implements ILanguageWorkspace
     constructor(public readonly Service: ILanguageService) {}
     public Open(): Promise<void> { return Promise.resolve(); }
     public Reread(): Promise<boolean> { return Promise.resolve(false); }
+    public dispose(): void {}
 }
 
 function wire(service: ILanguageService)

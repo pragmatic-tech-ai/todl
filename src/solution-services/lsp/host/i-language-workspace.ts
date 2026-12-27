@@ -25,4 +25,6 @@ export interface ILanguageWorkspace
      * Answers true when that reloaded the workspace, so the host must send its open buffers again.
      */
     Reread(path: string): Promise<boolean>;
+    /** Lets go of what is loaded, its file watchers included. */
+    dispose(): void;
 }

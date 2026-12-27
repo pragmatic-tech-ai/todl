@@ -1,7 +1,9 @@
 import {
     type Connection, TextDocuments, TextDocumentSyncKind,
+    MessageType, ShowMessageNotification,
     type InitializeParams, type InitializeResult, type ServerCapabilities,
 } from "vscode-languageserver/node.js";
+import type { IDisposable } from "@pragmatic-tech-ai/todl-runtime";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import type { CodeActionParams, CompletionParams, DocumentSymbolParams, FoldingRangeParams,
     HoverParams, DefinitionParams, ReferenceParams, RenameParams, PrepareRenameParams,
@@ -33,6 +35,15 @@ export class TodlLanguageServer
     private readonly documents = new TextDocuments(TextDocument);
     private readonly paths = new DocumentPaths();
     private readonly results = new ResultUris(this.paths);
+    // The problems the client has been told of.
+    private readonly told = new Set<string>();
+    // The documents whose problems the client is showing.
+    private readonly shown = new Set<string>();
+    private watching: IDisposable | undefined;
+    // The document edited last, whose problems are sent first.
+    private edited: string | undefined;
+    private publishing = false;
+    private stale = false;
 
     constructor(private readonly workspace: ILanguageWorkspace) {}
 
@@ -73,17 +84,13 @@ export class TodlLanguageServer
 
         // Live-buffer channel + push diagnostics. A newly opened document also raises the
         // change event.
-        this.documents.onDidChangeContent((e) => this.Sync(connection, e.document));
-        this.documents.onDidClose((e) => this.Reread(connection, this.paths.PathOf(e.document.uri)));
-        connection.onDidChangeWatchedFiles(async (p) =>
-        {
-            for (const change of p.changes)
-            {
-                const path = this.paths.PathOf(change.uri);
-                // An open buffer is newer than the file.
-                if (this.documents.get(change.uri) === undefined) await this.Reread(connection, path);
-            }
-        });
+        this.documents.onDidOpen((e) => this.paths.Remember(e.document.uri));
+        this.documents.onDidChangeContent((e) => this.Run(connection, () => this.Sync(connection, e.document)));
+        this.documents.onDidClose((e) => this.Run(connection, () => this.Closed(connection, e.document.uri)));
+        connection.onDidChangeWatchedFiles((p) => this.Run(connection, () => this.Changed(
+            connection,
+            // An open buffer is newer than the file.
+            p.changes.map((change) => this.paths.PathOf(change.uri)).filter((path) => !this.IsOpen(path)))));
 
         connection.onCompletion((p: CompletionParams) => this.Service.CompletionsAt(this.paths.PathOf(p.textDocument.uri), p.position));
         connection.onHover((p: HoverParams) => this.Service.HoverAt(this.paths.PathOf(p.textDocument.uri), p.position));
@@ -115,8 +122,17 @@ export class TodlLanguageServer
         connection.onDocumentFormatting((p: DocumentFormattingParams) => this.Service.FormatDocument(this.paths.PathOf(p.textDocument.uri)));
         connection.languages.semanticTokens.on((p: SemanticTokensParams) => this.Service.SemanticTokens(this.paths.PathOf(p.textDocument.uri)));
 
+        connection.onShutdown(() => this.dispose());
+
         this.documents.listen(connection);
         connection.listen();
+    }
+
+    /** Stops watching the workspace. */
+    public dispose(): void
+    {
+        this.watching?.dispose();
+        this.workspace.dispose();
     }
 
     // Loads the solution of the folders the client opened.
@@ -129,48 +145,132 @@ export class TodlLanguageServer
         const options = (params.initializationOptions ?? {}) as TodlInitializationOptions;
         const store = options.packageStore ?? process.env[TodlLanguageServer.PackageStoreVariable];
         await this.workspace.Open(store ? { Folders: folders, PackageStore: store } : { Folders: folders });
-        for (const problem of this.workspace.Problems) connection.console.warn(problem);
+        this.Watch(connection);
+        this.Report(connection);
     }
 
-    private async Reread(connection: Connection, path: string): Promise<void>
+    // A notification has nobody to answer to: a failure is logged and the server carries on.
+    private Run(connection: Connection, work: () => Promise<void>): void
     {
-        if (!await this.workspace.Reread(path)) return;
-        for (const problem of this.workspace.Problems) connection.console.warn(problem);
-        for (const document of this.documents.all())
+        work().catch((error: unknown) => connection.console.error(String(error)));
+    }
+
+    // Problems are republished whenever the service's graph changes, also by files it watches
+    // itself.
+    private Watch(connection: Connection): void
+    {
+        this.watching?.dispose();
+        this.watching = this.Service.GraphChanged.subscribe(
+            () => this.Run(connection, () => this.PublishAll(connection)));
+    }
+
+    // Tells the user, once each, what of the workspace is not being analysed and why.
+    private Report(connection: Connection): void
+    {
+        const current = new Set(this.workspace.Problems);
+        for (const problem of this.told)
         {
-            this.Service.DidChange(this.paths.PathOf(document.uri), document.getText());
+            if (!current.has(problem)) this.told.delete(problem);
         }
-        for (const document of this.documents.all()) await this.Publish(connection, document);
+        for (const problem of current)
+        {
+            if (this.told.has(problem)) continue;
+            this.told.add(problem);
+            connection.console.warn(problem);
+            this.Run(connection, () => connection.sendNotification(
+                ShowMessageNotification.type, { type: MessageType.Warning, message: problem }));
+        }
+    }
+
+    private IsOpen(path: string): boolean
+    {
+        const key = this.paths.Key(path);
+        return this.documents.all().some((document) => this.paths.Key(this.paths.PathOf(document.uri)) === key);
+    }
+
+    // Files changed on disk, or their buffers were closed.
+    private async Changed(connection: Connection, paths: readonly string[]): Promise<void>
+    {
+        const reloaded = (await Promise.all(paths.map((path) => this.workspace.Reread(path)))).includes(true);
+        if (reloaded)
+        {
+            // The new service has no buffers and nobody watching it.
+            for (const document of this.documents.all())
+            {
+                this.Service.DidChange(this.paths.PathOf(document.uri), document.getText());
+            }
+            this.Watch(connection);
+        }
+        this.Report(connection);
+        await this.PublishAll(connection);
+    }
+
+    private async Closed(connection: Connection, uri: string): Promise<void>
+    {
+        // What the client shows for it now is about the discarded buffer.
+        this.shown.add(uri);
+        const path = this.paths.PathOf(uri);
+        await this.Changed(connection, this.IsOpen(path) ? [] : [path]);
     }
 
     // The edited document's text goes to the service; once it has settled, the problems of
-    // every open document are sent, since one file's change can mend or break another.
+    // every document are sent, since one file's change can mend or break another.
     private async Sync(connection: Connection, document: TextDocument): Promise<void>
     {
         this.Service.DidChange(this.paths.PathOf(document.uri), document.getText());
-        const version = document.version;
-        await this.Publish(connection, document);
-        for (const other of this.documents.all())
+        this.edited = document.uri;
+        await this.PublishAll(connection);
+    }
+
+    // Sends the problems of the open documents and of those the client still shows some for. A
+    // request made while this runs starts it over, so what it sends last is current.
+    private async PublishAll(connection: Connection): Promise<void>
+    {
+        this.stale = true;
+        if (this.publishing) return;
+        this.publishing = true;
+        try
         {
-            // A newer change publishes everything itself.
-            if (this.documents.get(document.uri)?.version !== version) return;
-            if (other.uri !== document.uri) await this.Publish(connection, other);
+            while (this.stale)
+            {
+                this.stale = false;
+                const uris = new Set<string>(this.edited === undefined ? [] : [this.edited]);
+                for (const document of this.documents.all()) uris.add(document.uri);
+                for (const uri of this.shown) uris.add(uri);
+                for (const uri of uris)
+                {
+                    await this.Publish(connection, uri);
+                    if (this.stale) break;
+                }
+            }
+        }
+        finally
+        {
+            this.publishing = false;
         }
     }
 
-    private async Publish(connection: Connection, document: TextDocument): Promise<void>
+    private async Publish(connection: Connection, uri: string): Promise<void>
     {
-        const version = document.version;
+        const open = this.documents.get(uri);
+        // Closed since it was edited, and nothing shown for it.
+        if (open === undefined && !this.shown.has(uri)) return;
+        const version = open?.version;
         const service = this.Service;
         await service.WhenIdle();
-        const found = await service.DiagnosticsFor(this.paths.PathOf(document.uri));
-        if (this.documents.get(document.uri)?.version !== version) return;
+        const found = await service.DiagnosticsFor(this.paths.PathOf(uri));
+        // Edited, closed or reloaded meanwhile: whatever did that publishes again.
+        if (this.Service !== service || this.documents.get(uri)?.version !== version) return;
+        this.Report(connection);
+        if (found.length > 0) this.shown.add(uri);
+        else this.shown.delete(uri);
         const diagnostics = found.map((diagnostic) => diagnostic.relatedInformation === undefined ? diagnostic : {
             ...diagnostic,
             relatedInformation: diagnostic.relatedInformation.map(
                 (related) => ({ ...related, location: this.results.Location(related.location) })),
         });
-        connection.sendDiagnostics({ uri: document.uri, version, diagnostics });
+        await connection.sendDiagnostics(
+            version === undefined ? { uri, diagnostics } : { uri, version, diagnostics });
     }
 
     private static IsRenameError(v: unknown): v is RenameError
