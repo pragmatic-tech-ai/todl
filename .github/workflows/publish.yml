@@ -11,7 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -19,7 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       # Reading the other @pragmatic-tech-ai packages needs the PACKAGES_TOKEN secret; publishing
-      # this repository's own package uses the workflow token.
+      # uses the organisation's CI_TOKEN, since the package grants the workflow token no write.
       - name: Configure npm for install
         shell: bash
         run: |
@@ -33,7 +32,9 @@ jobs:
       - run: npm install
       - name: Configure npm for publish
         shell: bash
-        run: printf '@pragmatic-tech-ai:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "${GITHUB_TOKEN}" > .npmrc
+        run: |
+          test -n "${CI_TOKEN}" || { echo '::error::the CI_TOKEN secret is not available to this repository'; exit 1; }
+          printf '@pragmatic-tech-ai:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "${CI_TOKEN}" > .npmrc
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_TOKEN: ${{ secrets.CI_TOKEN }}
       - run: npm publish
