@@ -1,0 +1,39 @@
+name: Publish
+
+# Publishes the version in package.json to GitHub Packages. Run it by hand from main after a
+# version bump has merged.
+on:
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # Reading the other @pragmatic-tech-ai packages needs the PACKAGES_TOKEN secret; publishing
+      # this repository's own package uses the workflow token.
+      - name: Configure npm for install
+        shell: bash
+        run: |
+          {
+            printf 'registry=https://registry.npmjs.org/\n'
+            printf '@pragmatic-tech-ai:registry=https://npm.pkg.github.com\n'
+            printf '//npm.pkg.github.com/:_authToken=%s\n' "${PACKAGES_TOKEN}"
+          } > .npmrc
+        env:
+          PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      - run: npm install
+      - name: Configure npm for publish
+        shell: bash
+        run: printf '@pragmatic-tech-ai:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "${GITHUB_TOKEN}" > .npmrc
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm publish

@@ -3,3 +3,4 @@
 // this is one more consumer of it. (#15)
 export { TodlLanguageServer } from "./todl-language-server.js";
 export { LspCompositionRoot } from "./lsp-composition-root.js";
+export { SolutionLanguageWorkspace } from "./solution-language-workspace.js";
