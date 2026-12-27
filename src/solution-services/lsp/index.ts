@@ -12,3 +12,4 @@ export {
     ProjectRegistry, PushedSourceProvider, type Project, type SourceProvider,
 } from './host/project-registry.js';
 export { SemanticTokensProvider } from './analysis/semantic-tokens-provider.js';
+export type { ILanguageWorkspace, LanguageWorkspaceRequest } from "./host/i-language-workspace.js";

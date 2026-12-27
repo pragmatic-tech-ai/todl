@@ -7,6 +7,7 @@ import type { Hover, Location, CompletionItem, WorkspaceEdit } from "vscode-lang
 import { Signal, type PropertyChangedEventArgs } from "@pragmatic-tech-ai/todl-runtime";
 import { TodlLanguageServer } from "../todl-language-server.js";
 import type { ILanguageService } from "../../solution-services/lsp/host/i-language-service.js";
+import type { ILanguageWorkspace } from "../../solution-services/lsp/host/i-language-workspace.js";
 import type { RenameError } from "../../solution-services/lsp/analysis/rename-provider.js";
 import type { SolutionGraphChange } from "../../solution-services/lsp/host/solution-graph.js";
 import type { ResolvedResource } from "../../solution-services/lsp/host/resource-locator.js";
@@ -57,12 +58,21 @@ class FakeService implements ILanguageService
     readonly GraphRevision = 0;
 }
 
+// A workspace that serves one given service and loads nothing.
+class FixedWorkspace implements ILanguageWorkspace
+{
+    public readonly Problems: readonly string[] = [];
+    constructor(public readonly Service: ILanguageService) {}
+    public Open(): Promise<void> { return Promise.resolve(); }
+    public Reread(): Promise<boolean> { return Promise.resolve(false); }
+}
+
 function wire(service: ILanguageService)
 {
     const c2s = new PassThrough();
     const s2c = new PassThrough();
     const serverConn = createConnection(new StreamMessageReader(c2s), new StreamMessageWriter(s2c));
-    new TodlLanguageServer(service).Listen(serverConn);
+    new TodlLanguageServer(new FixedWorkspace(service)).Listen(serverConn);
     const client = createMessageConnection(new StreamMessageReader(s2c), new StreamMessageWriter(c2s));
     client.listen();
     return client;

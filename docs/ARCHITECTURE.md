@@ -779,7 +779,15 @@ The build output `index.html` is fully self-contained. At runtime:
   no resolver and re-implements no analysis: `LspCompositionRoot` applies the
   `solution-services/lsp` module and `TodlLanguageServer` maps each LSP request
   1:1 onto that module's `ILanguageService`. The module stays the single symbol
-  authority; the proxy is one more consumer of it.
+  authority; the proxy is one more consumer of it. What it serves is named by the
+  `ILanguageWorkspace` contract: on `initialize` the `SolutionLanguageWorkspace`
+  loads the client's folders into a `SolutionManagerService` — the members of
+  their `.pksln` files, else the projects found in them, else the folder itself
+  as a loose project — read-only, and composes it all again when a solution file
+  or a `project.plexus` changes. Documents sync incrementally. Published
+  dependencies resolve from the folder named by the `packageStore`
+  initialization option (or `TODL_PACKAGE_STORE`); members of the workspace
+  resolve from their sources. Start it with `todl-language-server --stdio`.
 - **CLI** (`cli/`, `todl-demo`) — a demo/corpus runner: `list | run <id> |
   test [--update] | docs`. It runs the golden corpus in `examples/` (the golden
   *is* the normalised pipeline output). Not a published bin.
