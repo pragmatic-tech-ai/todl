@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { FakeStorage, type IPropertyBag, type IStorage } from '@pragmatic-tech-ai/todl-runtime'
 import { type BagVantage } from '../bag-catalog.js'
-import { BagAddress, BagScope } from '../bag-address.js'
+import { BagAddress, BagScope, ProjectStore } from '../bag-address.js'
 import { type IBagPersister } from '../bag-persister.js'
 import { RecordPropertyBag } from '../record-property-bag.js'
 import { ConnectionBag, ConnectionBagKind } from '../connection-bag.js'
@@ -34,6 +34,7 @@ class Rig
     public readonly Global = new FakeBagPersister(BagScope.Global)
     public readonly SolutionBags = new FakeBagPersister(BagScope.Solution)
     public readonly Local = new FakeBagPersister(BagScope.Project)
+    public readonly Shared = new FakeBagPersister(BagScope.Project)
     public readonly Solution = new Solution('S')
     public readonly Member: SolutionMember
     public readonly Other: SolutionMember
@@ -52,7 +53,7 @@ class Rig
                 Promise.resolve(global === undefined ? undefined : {
                     Global: global,
                     Solution: this.SolutionBags,
-                    ...(member === this.Member ? { ProjectLocal: this.Local } : {}),
+                    ...(member === this.Member ? { ProjectShared: this.Shared, ProjectLocal: this.Local } : {}),
                 }),
         }
         const resolver = { ConsumerIdOf: (s: IStorage): Promise<string | undefined> => Promise.resolve(ids.get(s)) }
@@ -117,12 +118,24 @@ test('SetActiveConnectionFor stores the scope-qualified key: project, solution, 
     r.Seed(r.Global, 'g1', false)
     const stored = (): unknown => r.Local.Bag(ConnectionSelectionKind, 'main').GetValue(ConnectionPurpose.ReferenceResolution)
     await r.Sel.SetActiveConnectionFor(r.Member, 'p1')
-    assert.equal(stored(), BagAddress.Key(new BagAddress(BagScope.Project, ConnectionBagKind, 'p1')))
+    assert.equal(stored(), BagAddress.Key(new BagAddress(BagScope.Project, ConnectionBagKind, 'p1', ProjectStore.Local)))
     await r.Sel.SetActiveConnectionFor(r.Member, 's1')
     assert.equal(stored(), BagAddress.Key(new BagAddress(BagScope.Solution, ConnectionBagKind, 's1')))
     await r.Sel.SetActiveConnectionFor(r.Member, 'g1')
     assert.equal(stored(), BagAddress.Key(new BagAddress(BagScope.Global, ConnectionBagKind, 'g1')))
     assert.equal(await r.Sel.EffectiveConnectionIdForConsumer('api-id'), 'g1')
+})
+
+test('a project-scoped selection resolves to the project connection, not the default', async () =>
+{
+    for (const store of [ProjectStore.Local, ProjectStore.Shared])
+    {
+        const r = new Rig()
+        r.Seed(r.Global, 'g1', true)
+        r.Seed(store === ProjectStore.Local ? r.Local : r.Shared, 'p1', false)
+        await r.Sel.SetActiveConnectionFor(r.Member, 'p1')
+        assert.equal(await r.Sel.EffectiveConnectionIdForConsumer('api-id'), 'p1', store)
+    }
 })
 
 test('a member with no ProjectLocal: set and clear are silent no-ops', async () =>

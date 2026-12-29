@@ -2,7 +2,7 @@ import { type SolutionMember } from '../solution-manager/engine/solution-member.
 import { type SolutionManagerService } from '../solution-manager/engine/solution-manager-service.js';
 import { type SolutionBaseResolver } from '../solution-manager/engine/solution-base-resolver.js';
 import { type ConnectionSpec } from '../package-manager/engine/registry-connection.js';
-import { BagAddress, BagScope } from './bag-address.js';
+import { BagAddress, BagScope, ProjectStore } from './bag-address.js';
 import { BagCatalog, type IBagCatalog, type BagVantage } from './bag-catalog.js';
 import { type IBagPersister } from './bag-persister.js';
 import { ConnectionBag, ConnectionBagKind } from './connection-bag.js';
@@ -54,7 +54,7 @@ export class ConnectionSelection
     {
         const vantage = await this.manager.BuildVantage(this.global, member);
         if (vantage === undefined) return;
-        const address = new BagAddress(ConnectionSelection.ScopeOf(connectionId, vantage), ConnectionBagKind, connectionId);
+        const address = ConnectionSelection.AddressOf(connectionId, vantage);
         this.resolution.Select(ConnectionPurpose.ReferenceResolution, address, vantage);
         await vantage.ProjectLocal?.Flush();
     }
@@ -94,12 +94,15 @@ export class ConnectionSelection
         return undefined;
     }
 
-    // The scope a connection id lives at: a project/solution bag if present, else global.
-    private static ScopeOf(connectionId: string, vantage: BagVantage): BagScope
+    // The address a connection id lives at: a project/solution bag if present, else global. A project
+    // address names its store, as the catalog's does, so the recorded selection matches on lookup.
+    private static AddressOf(connectionId: string, vantage: BagVantage): BagAddress
     {
-        if (vantage.ProjectLocal?.Ids(ConnectionBagKind).includes(connectionId) === true) return BagScope.Project;
-        if (vantage.ProjectShared?.Ids(ConnectionBagKind).includes(connectionId) === true) return BagScope.Project;
-        if (vantage.Solution?.Ids(ConnectionBagKind).includes(connectionId) === true) return BagScope.Solution;
-        return BagScope.Global;
+        const at = (scope: BagScope, store?: ProjectStore): BagAddress =>
+            new BagAddress(scope, ConnectionBagKind, connectionId, store);
+        if (vantage.ProjectLocal?.Ids(ConnectionBagKind).includes(connectionId) === true) return at(BagScope.Project, ProjectStore.Local);
+        if (vantage.ProjectShared?.Ids(ConnectionBagKind).includes(connectionId) === true) return at(BagScope.Project, ProjectStore.Shared);
+        if (vantage.Solution?.Ids(ConnectionBagKind).includes(connectionId) === true) return at(BagScope.Solution);
+        return at(BagScope.Global);
     }
 }
