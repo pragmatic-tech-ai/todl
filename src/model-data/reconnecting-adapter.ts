@@ -61,6 +61,11 @@ export class ReconnectingAdapter implements IDataSourceAdapter
         return this.inner.CanAssignKeys ?? false;
     }
 
+    public get SourceManagesVersions(): boolean
+    {
+        return this.inner.SourceManagesVersions ?? false;
+    }
+
     public Query(request: QueryRequest, context?: IDataSourceContext): Promise<readonly ExternalRecord[]>
     {
         return this.Run((adapter) => adapter.Query(request, context));

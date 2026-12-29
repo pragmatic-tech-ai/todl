@@ -29,6 +29,7 @@ class ScriptedAdapter implements IDataSourceAdapter
     public DisposeCount = 0;
     public CanTransact = false;
     public CanVersion = false;
+    public SourceManagesVersions = false;
     /** The context each call received, in call order. */
     public readonly Contexts: (IDataSourceContext | undefined)[] = [];
     private readonly actions: ScriptedAction[];
@@ -259,6 +260,21 @@ test("CanTransact/CanVersion reflect the current inner after a reopen", async ()
     await adapter.Query(ReconnectingAdapterFixture.Request);
     assert.equal(adapter.CanTransact, true);
     assert.equal(adapter.CanVersion, true);
+});
+
+test("SourceManagesVersions reflects the current inner after a reopen", async () =>
+{
+    // Regression (B204): the reconnecting wrapper must forward SourceManagesVersions, or the
+    // catalog's VersionBumpingAdapter(ReconnectingAdapter(..)) sees undefined -> false and bumps
+    // versions for a source that manages its own.
+    const inner1 = new ScriptedAdapter([{ Throw: ConnectionFailureKind.Transient }, { Throw: ConnectionFailureKind.Transient }]);
+    const inner2 = new ScriptedAdapter([{ Return: ReconnectingAdapterFixture.Rows }]);
+    inner2.SourceManagesVersions = true;
+    const fixture = new ReconnectingAdapterFixture([inner2]);
+    const adapter = fixture.Build(inner1);
+    assert.equal(adapter.SourceManagesVersions, false);
+    await adapter.Query(ReconnectingAdapterFixture.Request);
+    assert.equal(adapter.SourceManagesVersions, true);
 });
 
 test("concurrent calls during a reopen trigger exactly one reopen", async () =>
