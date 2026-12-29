@@ -145,19 +145,23 @@ export class TarArchive
         return remainder === 0 ? new Uint8Array(0) : new Uint8Array(TarArchive.Block - remainder);
     }
 
-    /** Read a fixed-width, null/space-terminated string field from a header block. */
+    /** Read a fixed-width string field (name, prefix): it ends at the first NUL, else fills the
+     *  whole width. A space is part of the value. */
     private static Field(header: Uint8Array, offset: number, length: number): string
     {
         let end = offset;
         const limit = offset + length;
-        while (end < limit && header[end] !== 0 && header[end] !== TarArchive.Space) end++;
+        while (end < limit && header[end] !== 0) end++;
         return TarArchive.Decoder.decode(header.subarray(offset, end));
     }
 
     /** Parse a null/space-terminated octal numeric field (tar's size encoding). */
     private static Octal(header: Uint8Array, offset: number, length: number): number
     {
-        const text = TarArchive.Field(header, offset, length).trim();
+        let end = offset;
+        const limit = offset + length;
+        while (end < limit && header[end] !== 0 && header[end] !== TarArchive.Space) end++;
+        const text = TarArchive.Decoder.decode(header.subarray(offset, end)).trim();
         return text.length === 0 ? 0 : parseInt(text, 8);
     }
 
