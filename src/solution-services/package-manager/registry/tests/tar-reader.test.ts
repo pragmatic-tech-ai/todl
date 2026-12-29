@@ -32,6 +32,17 @@ test("read reconstructs a path long enough to use the USTAR prefix split", () =>
   assert.equal(files[0]!.path, longPath);
 });
 
+test("read keeps spaces in an entry path, in both the name and the prefix field", () => {
+  const short = "package/src/my model.todl";
+  const long = `package/my dir/${"d/".repeat(60)}my leaf.todl`; // > 100 bytes → prefix+name split
+  const files = TarReader.read(createTgz([
+    { path: short, bytes: enc.encode("a") },
+    { path: long, bytes: enc.encode("b") },
+  ]));
+  assert.deepEqual(files.map((f) => f.path), [short, long]);
+  assert.deepEqual(files.map((f) => dec.decode(f.bytes)), ["a", "b"]);
+});
+
 test("readPackage builds an InstalledPackage from a TODL package tarball", () => {
   const pkgJson = { name: "@pragmatic-tech-ai/aws", dependencies: { "@pragmatic-tech-ai/tech-architecture": "0.1.0" }, todl: { kind: "library", id: "aws" } };
   const model = { nodes: [{ id: "n1" }], edges: [] };
